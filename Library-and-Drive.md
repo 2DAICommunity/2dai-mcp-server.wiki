@@ -88,11 +88,11 @@ excluded unless `includeNsfw` is set, and every row still carries its
   Folder deletion is never a permanent creation delete.
 - **`set-favorite`** — star/unstar. Starred folders feed the `favorites`
   smart collection in `list_creations`.
-- **`set-poster`** — pin a creation as the folder cover (`null` clears it).
+- **`set-poster`** — pin a creation as the folder cover (`"none"` clears it).
 - **Groups** are the collapsible sidebar sections that hold folders:
   `create-group`, `rename-group`, `delete-group` (only detaches its folders
   — nothing else is deleted), `list-groups`, and `move-to-group` on a folder
-  (`null` detaches). `list-groups` needs only `read`; everything else here
+  (`"none"` detaches). `list-groups` needs only `read`; everything else here
   is `manage`.
 
 `list_folders` (scope `read`) pages the folder list — `sort: "index"`

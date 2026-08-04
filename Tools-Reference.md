@@ -243,8 +243,8 @@ Folder CRUD plus sidebar organisation — one tool, ten actions.
   - `set-favorite` — `folderId` + `favorite` (starred folders feed the
     `favorites` smart collection)
   - `set-poster` — `folderId` + `posterCreationId` (a creation to pin as
-    the folder cover, or `null` to clear)
-  - `move-to-group` — `folderId` + `groupId` (`null` detaches)
+    the folder cover, or `"none"` to clear)
+  - `move-to-group` — `folderId` + `groupId` (`"none"` detaches)
   - `create-group` / `rename-group` — `title` (+ `groupId` for rename);
     groups are the collapsible sidebar sections
   - `delete-group` — `groupId`; only detaches its folders
