@@ -1,0 +1,151 @@
+# Generating
+
+Everything here **spends your account's real credit** — the same credit the
+studio uses. The server tells agents to check `get_account` first when unsure
+and never to generate speculatively, but the best guardrails are yours: a
+per-key spend cap (set at mint time) and asking for one image before asking
+for ten.
+
+Finished images come back with an **inline downscaled preview**, so your
+agent can look at what it made and iterate — full-resolution bytes only ever
+go to disk via `download_creation`.
+
+## Text to image
+
+> Generate a 16:9 image of a neon city street after rain, cinematic.
+
+That's `generate_image`. Style and quality default to `"auto"` — the server
+picks sensible presets for your tier — and the agent can pass a
+`negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
+`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`.
+
+## Working with references
+
+`generate_with_refs` covers the four reference tools. Reference ids come from
+earlier generations, `upload_image`, or `list_creations` — so flows compose
+naturally:
+
+> Upload `./me.jpg`, then generate a portrait of that person as an astronaut
+> on the moon.
+
+*(upload → face-ref, keeping the face identity across a new scene)*
+
+> Take my most recent creation and put the character in a winter forest.
+
+*(list → character-ref, keeping the whole character consistent)*
+
+> Generate a fox in the same style as this painting.
+
+*(style-transfer — the refs are the STYLE source, extracted and applied to
+the prompt; an optional `extractionDirective` narrows what to extract)*
+
+> Remove the crowd in the background of that image, keep the lighting.
+
+*(smart-edit — the first ref is the image to EDIT, the prompt is the edit
+instruction, and up to 3 more refs can ride along as visual support: a logo
+to insert, a garment to borrow…)*
+
+### Reference caps are strict
+
+| Tool | Max refs |
+|---|---|
+| `face-ref` / `character-ref` | 6 |
+| `style-transfer` | 3 |
+| `smart-edit` | 4 (refs[0] = the image to edit) |
+| `generate_wallpaper` extra refs | 3 |
+
+Exceeding a cap rejects the call **before anything is charged** — extras are
+never silently dropped.
+
+## Video
+
+> Animate that image — slow camera push-in, gentle parallax.
+
+`generate_video` animates an existing still creation into a clip of 5, 6.5
+or 7.5 seconds (7.5 is tier-gated; default 6.5). Video costs several times
+an image and takes ~1–3 minutes, so it usually hands back a ticket rather
+than the finished clip — see the wait behavior below. The preview attached
+on completion is a still frame; the mp4 itself goes to disk via
+`download_creation`.
+
+## More like this one
+
+> I love this one — make three more like it.
+
+`generate_similar` re-runs an existing creation: the **server** re-derives
+the original parameters (prompt, style, quality, dimensions, references)
+from the stored creation, so there is nothing to reconstruct and nothing to
+get subtly wrong. Charged at the usual price; the new creation records its
+parent. Two kinds of rows can't be re-derived and are refused: raw uploads
+(nothing was generated) and wallpaper outputs (their pricing dimension isn't
+stored).
+
+## Wallpapers
+
+> Turn this into an ultrawide wallpaper, extend the sky.
+
+`generate_wallpaper` expands a creation into a wallpaper format — the
+original content is preserved and the surroundings painted outward.
+Dimensions: `standard`, `photo`, `widescreen`, `ultrawide`; the dimension
+drives the price, and quality is fixed at Ultra. An optional prompt and up
+to 3 extra refs steer the newly painted areas.
+
+## Wait vs ticket
+
+Generation times range from ~10 s for a fast image to ~3 minutes for video —
+but MCP hosts impose tool-call timeouts. The server resolves that tension
+with an **adaptive wait**:
+
+- Under the wait budget (45 s by default, `TWODAI_WAIT_BUDGET_MS`), the tool
+  feels one-shot: it blocks and returns the finished creation. This is the
+  common case for images.
+- Over the budget, it degrades gracefully: you get a `queueId` and an
+  explicit next step instead of a hung call. The job keeps running
+  server-side.
+
+> Still running after the wait budget — this is normal for video and
+> high-quality images. Call check_generation with queueId "…" to collect it.
+
+`check_generation` is free, reports progress, and returns the finished
+creation (with preview) once it lands. Old `queueId`s keep working
+indefinitely — settled jobs are archived, never deleted. Agents can also
+pass `wait: false` to any generate tool to get the ticket immediately and
+keep working while the job runs.
+
+**The one rule:** collect with `check_generation`, never re-submit — a
+re-submitted prompt is a **new generation and a new charge**.
+
+## Safe retries
+
+Transports hiccup, and hosts retry. Two layers make that safe:
+
+- **Client idempotency** — each submit carries a token that is stable for
+  identical arguments within a ~30 s window (`TWODAI_IDEMPOTENCY_WINDOW_MS`).
+  A host retry of the same call inside the window is refused by the API as an
+  idempotent retry — **never charged twice** — with a pointer to find the
+  original via `check_generation` or `list_creations`. The same request
+  minutes later is simply a new generation, as it should be.
+- **Server dedup on `generate_similar`** — the server rebuilds the submit
+  from the stored creation, so its own ~5 s dedup window is the authority
+  there.
+
+## Cancelling
+
+> Actually, cancel that video.
+
+`cancel_generation` withdraws a job that is still **waiting** in the queue:
+the charge is refunded and the slot freed. Once a worker has picked the job
+up there is no abort — the tool says so, with the current status, and the
+race is benign either way: you cancelled in time and were refunded, or the
+generation completes and you keep it. A generation that fails on its own is
+always refunded automatically.
+
+## NSFW
+
+Adult content is governed by your **account-level settings** on 2dai.io, not
+by this server. Each generate tool takes an `allowNSFW` flag, which works
+only where the account permits it; prompts that moderation blocks come back
+as a clear tool error. Creation rows surface `nsfwFlagged` and `nsfwRate` on
+purpose, so hosts and agents can apply their own safeguards on top of the
+platform's — and NSFW-flagged creations can never be published to the public
+feed.

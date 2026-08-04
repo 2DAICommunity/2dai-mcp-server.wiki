@@ -1,1 +1,67 @@
-Welcome to the 2dai-mcp-server wiki!
+# 2dai-mcp-server
+
+MCP server for [2DAI](https://2dai.io) — drive your 2DAI account from Claude,
+Cursor, Cline, Windsurf or any other MCP host. Ask your agent to generate
+images and video, upload references, organise your cloud drive, browse the
+public feed, and read your stats and wallet data — in plain language.
+
+```json
+{
+  "mcpServers": {
+    "2dai": {
+      "command": "npx",
+      "args": ["-y", "2dai-mcp-server"],
+      "env": { "TWODAI_API_KEY": "2dai_sk_..." }
+    }
+  }
+}
+```
+
+Full host-by-host setup (Claude Desktop, Claude Code, Cursor, generic stdio)
+is in **[Getting Started](Getting-Started)**.
+
+## What your agent can do
+
+| Area | Tools | Highlights |
+|---|---|---|
+| Account & stats | `get_account`, `get_stats` | credit, tier, key scopes; counters, streak, storage, 30/90-day volume + spend, top refs |
+| Generating | `generate_image`, `generate_with_refs`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image, face/character refs, style transfer, smart edit, video, "more like this", wallpaper expansion |
+| Library & search | `list_creations`, `browse_feed`, `upload_image`, `download_creation` | lenses + search + random pick, the public feed, reference uploads, full-res saves |
+| Folders & organising | `list_folders`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
+| Publishing | `publish_creation` | publish / unpublish on the public feed |
+| Wallet (read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | balance, tier legs, staking lock, history — opt-in `finance` scope |
+
+Every tool is documented in the **[Tools Reference](Tools-Reference)**.
+
+## Pages
+
+- **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your host
+- **[Tools Reference](Tools-Reference)** — all 21 tools: arguments, returns, cost
+- **[Generating](Generating)** — image / refs / video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
+- **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
+- **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
+- **[Troubleshooting](Troubleshooting)** — key/scope errors, host setup issues, timeouts, credit errors
+
+## Key facts
+
+- **npm [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server).**
+  Runs locally over **stdio** via `npx` — nothing to install permanently.
+  Node 18+.
+- **One API key.** Created at **2dai.io → Dashboard → Integrations → API
+  keys**, passed as the `TWODAI_API_KEY` environment variable — never as a
+  tool argument.
+- **21 tools, least privilege.** Keys are scoped (`read`, `generate`,
+  `manage`, `publish`, opt-in `finance`); a tool your key doesn't cover
+  returns an actionable error, not a crash.
+- **Generation spends real credit.** Everything else — listing, stats,
+  downloads, organising, wallet reads — is free. The server tells agents to
+  check `get_account` before proposing work.
+- **The model can see what it made.** Finished images come back as inline
+  downscaled previews, so the agent can look at the result and iterate;
+  full-resolution bytes only ever go to disk.
+- **Wallet data is read-only, structurally.** No tool on this server can
+  deposit, withdraw, swap or lock — see [Stats & Wallet](Stats-and-Wallet).
+- **Built on [`2dai-cloud-sdk`](https://github.com/2DAICommunity/2dai-cloud-sdk/wiki).**
+  Creations made through this server are labelled **MCP** in the dashboard
+  and collected under Cloud Drive → MCP. If you'd rather script the API
+  directly from TypeScript (or any language over REST), use the SDK.
