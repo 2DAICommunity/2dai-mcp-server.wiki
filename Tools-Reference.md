@@ -66,7 +66,10 @@ tier.
 - **Args:** `prompt` (required, ≤500 chars) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` · `allowNSFW` · `wait`.
-- **Returns:** `queueId`, `status`, `creationId`, `cdnId`, `downloadUrl`,
+- **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (browser link —
+  opens the creation in the owner's 2DAI drive, login prompt if needed; this
+  is the link to share with the user), `cdnId`, `downloadUrl` (API-key
+  authenticated — for the `download_creation` tool, 401s in a browser),
   `costUsd`, `completedAt` — plus an inline preview image.
 - **Cost:** **spends credit** · scope `generate`.
 
