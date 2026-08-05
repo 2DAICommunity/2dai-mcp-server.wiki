@@ -6,6 +6,7 @@
 - [Generating](Generating)
 - [Library & Drive](Library-and-Drive)
 - [Stats & Wallet](Stats-and-Wallet)
+- [About the Models](About-the-Models)
 - [Troubleshooting](Troubleshooting)
 
 ---
