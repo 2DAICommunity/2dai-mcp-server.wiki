@@ -30,9 +30,20 @@ wired up.
 
 ## 2. Add the server to your host
 
-The server runs locally over stdio via `npx` (Node 18+ required). The key is
-read from the `TWODAI_API_KEY` environment variable **only** — it is never
-passed as a tool argument, so it never appears in the model's context.
+Two transports are supported and they expose the exact same tools:
+
+- **stdio via `npx`** (local) — Node 18+ required, key stays on your machine,
+  nothing to host. Best when you want zero third-party dependency.
+- **Hosted HTTP at `mcp.2dai.io:800`** — no install, no Node runtime, just a
+  URL plus a Bearer key. Best when you want the fastest possible setup.
+
+Both routes are covered below. Pick one.
+
+### stdio (`npx`)
+
+The server runs locally over stdio via `npx`. The key is read from the
+`TWODAI_API_KEY` environment variable **only** — it is never passed as a tool
+argument, so it never appears in the model's context.
 
 ### Claude Desktop
 
@@ -87,6 +98,45 @@ its config file is called:
   "env": { "TWODAI_API_KEY": "2dai_sk_..." }
 }
 ```
+
+### Hosted HTTP — `mcp.2dai.io:800`
+
+Every host that speaks **remote MCP (Streamable HTTP)** can point at the
+hosted server instead of running `npx` locally. Same tools, same behavior,
+same account — just delivered over HTTP.
+
+- **Endpoint** — `https://mcp.2dai.io:800/mcp`
+- **Auth** — `Authorization: Bearer 2dai_sk_...` on every request (the key
+  is sent per-request in the header; the server never stores it and each
+  request is its own end-to-end session).
+
+**Claude Desktop / Cursor / Cline / Windsurf** (remote-MCP JSON shape — some
+hosts still spell the type `"remote"` instead of `"streamable-http"`, check
+their docs):
+
+```json
+{
+  "mcpServers": {
+    "2dai": {
+      "type": "streamable-http",
+      "url": "https://mcp.2dai.io:800/mcp",
+      "headers": { "Authorization": "Bearer 2dai_sk_..." }
+    }
+  }
+}
+```
+
+**Claude Code**
+
+```bash
+claude mcp add --transport http 2dai https://mcp.2dai.io:800/mcp \
+  --header "Authorization: Bearer 2dai_sk_..."
+```
+
+Note: hosted mode does not read any of the `TWODAI_*` environment variables
+listed below — the client sends only the auth header, and the server picks
+its own defaults for previews, wait budget, etc. Use stdio if you need to
+tune those knobs locally.
 
 ## 3. First-call sanity check
 

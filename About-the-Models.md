@@ -1,6 +1,6 @@
 # About the models
 
-> We currently use our **Gen 7.1** model, and unlike others, we don't resell
+> We currently use our **Gen 7.2** model, and unlike others, we don't resell
 > model access. All our models originate from the open-source community or
 > our own R&D — we then disassemble, modify, fine-tune and optimize them to
 > align with our legacy and **2DAI❤️ART** lines. They also run on our own
@@ -9,7 +9,7 @@
 ## What that means in practice
 
 - **Same weights everywhere.** The images and videos you generate through
-  this MCP server come off the exact same Gen 7.1 stack as the ones you get
+  this MCP server come off the exact same Gen 7.2 stack as the ones you get
   from the 2DAI studio at [2dai.io](https://2dai.io) — no watered-down
   "developer tier", no throttled model.
 - **In-house LLM rewriter.** Prompt enhancement (the "TIXI" pass that expands
@@ -26,9 +26,9 @@ Every `get_account` response carries a `platform` block:
 ```json
 {
   "platform": {
-    "model": "Gen 7.1",
+    "model": "Gen 7.2",
     "privateCloud": true,
-    "about": "We currently use our Gen 7.1 model, …"
+    "about": "We currently use our Gen 7.2 model, …"
   }
 }
 ```

@@ -13,7 +13,7 @@ wallet tool — is free.
 |---|---|---|
 | [Account & stats](#account--stats) | `get_account`, `get_stats` | `read` |
 | [Generating](#generating) | `generate_image`, `generate_with_refs`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | `generate` (checks: `read`) |
-| [Library & search](#library--search) | `list_creations`, `browse_feed`, `upload_image`, `download_creation` | `read` (upload: `generate`) |
+| [Library & search](#library--search) | `list_creations`, `browse_feed`, `get_creation`, `upload_image`, `download_creation` | `read` (upload: `generate`) |
 | [Folders & organising](#folders--organising) | `list_folders`, `manage_folder`, `organise_creation` | `manage` (listing: `read`) |
 | [Publishing](#publishing) | `publish_creation` | `publish` |
 | [Wallet (read-only)](#wallet-read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | `finance` (price: `read`) |
@@ -66,11 +66,15 @@ tier.
 - **Args:** `prompt` (required, ≤500 chars) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` · `allowNSFW` · `wait`.
-- **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (browser link —
-  opens the creation in the owner's 2DAI drive, login prompt if needed; this
-  is the link to share with the user), `cdnId`, `downloadUrl` (API-key
-  authenticated — for the `download_creation` tool, 401s in a browser),
-  `costUsd`, `completedAt` — plus an inline preview image.
+- **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (the only shareable
+  link — opens in the owner's 2DAI drive, login prompt if needed), `costUsd`,
+  `completedAt`, `width`, `height`, `nsfwRate` (0..1), `nsfwLabel` (`SFW` /
+  `Suggestive` / `Near-nude` / `Adult NSFW` / `Prohibited`), `nsfwFlagged`
+  (only when true), `description` (vision-derived caption — withheld and
+  replaced by `descriptionHidden: true` when `nsfwRate ≥ 0.8`; call
+  `get_creation` for the caption if you need it) — plus an inline preview
+  image. There is no `downloadUrl` or `cdnId` in the reply: bytes come
+  through `download_creation`.
 - **Cost:** **spends credit** · scope `generate`.
 
 ### `generate_with_refs`
@@ -215,6 +219,20 @@ never go through the context window.
 - **Args:** `creationId` (preferred) **or** `cdnId` · `savePath` (confined
   to the working directory unless `TWODAI_ALLOW_ANY_PATH=1`).
 - **Returns:** the written path, or an inline preview.
+- **Cost:** free · scope `read`.
+
+### `get_creation`
+
+Fetch a single creation row by id. Same slim shape as `list_creations` rows.
+Fills the gap left by list-only access, and doubles as the opt-in path for
+the vision-derived caption when a generation reply withheld it at the
+Near-nude+ NSFW tier.
+
+- **Args:** `creationId`.
+- **Returns:** `{ creation }` — full slim row: `creationId`, `viewUrl`,
+  `prompt` (owner-only), `description`, `toolKind`, `source`, `width`,
+  `height`, `folderId`, `inTrash`, `isPublicShared`, `likes`, `isLiked`,
+  `isOwner` (only when false), `nsfwFlagged`, `nsfwRate`, `username`.
 - **Cost:** free · scope `read`.
 
 ---

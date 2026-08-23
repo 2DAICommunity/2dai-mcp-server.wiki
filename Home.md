@@ -40,7 +40,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **[Generating](Generating)** — image / refs / video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
 - **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
 - **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
-- **[About the Models](About-the-Models)** — the Gen 7.1 stack, 2DAI❤️ART, private cloud
+- **[About the Models](About-the-Models)** — the Gen 7.2 stack, 2DAI❤️ART, private cloud
 - **[Troubleshooting](Troubleshooting)** — key/scope errors, host setup issues, timeouts, credit errors
 
 ## Key facts
@@ -66,6 +66,6 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
   Creations made through this server are labelled **MCP** in the dashboard
   and collected under Cloud Drive → MCP. If you'd rather script the API
   directly from TypeScript (or any language over REST), use the SDK.
-- **Proprietary Gen 7.1 stack on 2DAI's private cloud** — same weights the
+- **Proprietary Gen 7.2 stack on 2DAI's private cloud** — same weights the
   studio uses, not resold third-party access. See
   **[About the Models](About-the-Models)**.
