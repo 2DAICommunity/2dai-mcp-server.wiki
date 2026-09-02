@@ -103,4 +103,4 @@ actionable error the agent can relay:
 > Dashboard → Integrations → API keys, then retry.
 
 If you never intend an agent to read wallet data, simply never grant the
-scope — the other 17 tools are unaffected.
+scope — the other 20 tools are unaffected.

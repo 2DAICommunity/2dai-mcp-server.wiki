@@ -25,9 +25,9 @@ is in **[Getting Started](Getting-Started)**.
 | Area | Tools | Highlights |
 |---|---|---|
 | Account & stats | `get_account`, `get_stats` | credit, tier, key scopes; counters, streak, storage, 30/90-day volume + spend, top refs |
-| Generating | `generate_image`, `generate_with_refs`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image, face/character refs, style transfer, smart edit, video, "more like this", wallpaper expansion |
+| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image, face/character refs, style transfer, smart edit, video, "more like this", wallpaper expansion |
 | Library & search | `list_creations`, `browse_feed`, `upload_image`, `download_creation` | lenses + search + random pick, the public feed, reference uploads, full-res saves |
-| Folders & organising | `list_folders`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
+| Folders & organising | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
 | Publishing | `publish_creation` | publish / unpublish on the public feed |
 | Wallet (read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | balance, tier legs, staking lock, history — opt-in `finance` scope |
 
@@ -36,7 +36,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 ## Pages
 
 - **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your host
-- **[Tools Reference](Tools-Reference)** — all 21 tools: arguments, returns, cost
+- **[Tools Reference](Tools-Reference)** — all 24 tools: arguments, returns, cost
 - **[Generating](Generating)** — image / refs / video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
 - **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
 - **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
@@ -51,7 +51,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **One API key.** Created at **2dai.io → Dashboard → Integrations → API
   keys**, passed as the `TWODAI_API_KEY` environment variable — never as a
   tool argument.
-- **21 tools, least privilege.** Keys are scoped (`read`, `generate`,
+- **24 tools, least privilege.** Keys are scoped (`read`, `generate`,
   `manage`, `publish`, opt-in `finance`); a tool your key doesn't cover
   returns an actionable error, not a crash.
 - **Generation spends real credit.** Everything else — listing, stats,

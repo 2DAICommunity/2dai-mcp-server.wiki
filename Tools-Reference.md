@@ -1,6 +1,6 @@
 # Tools Reference
 
-All 21 tools, grouped the way agents use them. Every tool returns a
+All 24 tools, grouped the way agents use them. Every tool returns a
 human-readable summary line **plus** a structured JSON block, so both the
 model and any scripted consumer get what they need. Errors come back as tool
 errors with an actionable one-liner — never a crashed server.
@@ -12,9 +12,9 @@ wallet tool — is free.
 | Group | Tools | Scope |
 |---|---|---|
 | [Account & stats](#account--stats) | `get_account`, `get_stats` | `read` |
-| [Generating](#generating) | `generate_image`, `generate_with_refs`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | `generate` (checks: `read`) |
+| [Generating](#generating) | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | `generate` (checks: `read`) |
 | [Library & search](#library--search) | `list_creations`, `browse_feed`, `get_creation`, `upload_image`, `download_creation` | `read` (upload: `generate`) |
-| [Folders & organising](#folders--organising) | `list_folders`, `manage_folder`, `organise_creation` | `manage` (listing: `read`) |
+| [Folders & organising](#folders--organising) | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | `manage` (listing: `read`) |
 | [Publishing](#publishing) | `publish_creation` | `publish` |
 | [Wallet (read-only)](#wallet-read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | `finance` (price: `read`) |
 
@@ -92,6 +92,21 @@ the edit instruction.
   `extractionDirective` (style-transfer only, default `"style"`) · `wait`.
 - **Returns:** same generation summary + inline preview.
 - **Cost:** **spends credit** · scope `generate`.
+
+### `generate_in_artistic_style`
+
+Artist Painter: render the prompt as a *new* work in a curated artistic
+style — the subject is painted in the chosen style, unsigned unless the
+prompt asks for a signature. Up to 3 optional subject images anchor what
+gets painted.
+
+- **Args:** `prompt` (optional when `refCreationIds` is given) · `artisticStyleId`
+  (from `list_artistic_styles`, or `"auto"` — default — to let the server pick the
+  best-matching style for the prompt) · `refCreationIds` (≤3 subject images) ·
+  `aspectRatio` · `quality` · `allowNSFW` · `wait`.
+- **Returns:** same generation summary + inline preview; the creation carries
+  `artisticStyleName`.
+- **Cost:** **spends credit** (billed like `style-transfer`) · scope `generate`.
 
 ### `generate_video`
 
@@ -249,6 +264,14 @@ something into it.
   (`index` = the user's manual sidebar order, `date-desc`, `date-asc`,
   `name-asc`, `name-desc`, `update-desc`).
 - **Returns:** `folderId`, `title`, shared flags, `createdAt`, plus a cursor.
+- **Cost:** free · scope `read`.
+
+### `list_artistic_styles`
+
+The curated artistic styles available to `generate_in_artistic_style`.
+
+- **Args:** none.
+- **Returns:** `artisticStyleId`, `title`, `blurb` (short public description), `thumbnailUrl` per style.
 - **Cost:** free · scope `read`.
 
 ### `manage_folder`
