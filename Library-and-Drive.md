@@ -23,6 +23,7 @@ with any of the cross-cutting filters.
 | `activity` | A lens: `all`, `history` (generations), `uploaded`, `likes`, `public`, `trash`, `sdk`, `mcp`, `portfolio` |
 | `smart` | A smart collection: `faces`, `videos`, `crop`, `alpha`, or `favorites` (creations inside starred folders) |
 | `sharedFolderId` | A folder another user shared with this account — read-only collaborator view |
+| `groupId` | A folder group — creations across every folder filed in it (ids from `manage_folder` → `list-groups`) |
 
 **Cross-cutting filters**, valid with any mode:
 

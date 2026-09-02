@@ -181,13 +181,15 @@ collect it — a job that fails on its own is refunded automatically).
 Page through the account's creations, newest first — or pick one at random.
 Filter **modes** are mutually exclusive: a folder (`folderId`, `"root"` for
 ungrouped) / the trash / an activity lens / a smart collection / a folder
-shared with the account. Cross-cutting filters combine with any mode. Full
+shared with the account / a folder group (`groupId`). Cross-cutting filters
+combine with any mode. Full
 detail: [Library & Drive](Library-and-Drive).
 
 - **Args:** `limit` (default 20, max 100) · `beforeDate` cursor or `page` ·
   `folderId` · `trashed` · `activity` (`all`, `history`, `uploaded`,
   `likes`, `public`, `trash`, `sdk`, `mcp`, `portfolio`) · `smart`
   (`faces`, `videos`, `crop`, `alpha`, `favorites`) · `sharedFolderId` ·
+  `groupId` (a folder group — every folder filed in it) ·
   `search` (whole-word AND; trailing `*` = prefix) · `sort` (`newest`
   default, `oldest`, `updated`, `size-desc`, `size-asc`, `type-asc`,
   `type-desc`) · `hideFiled` · `random` · `usedRef` (creations built FROM a
