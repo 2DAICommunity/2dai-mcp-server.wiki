@@ -77,10 +77,14 @@ on completion is a still frame; the mp4 itself goes to disk via
 `download_creation`.
 
 **The recommended shot is `ultra` at 5 seconds** — the best coherence for the
-price. Subjects stay coherent best on short clips, so prefer several
-5-second shots over one long take and cut them together. `ultimate` is 1080p
-with the longest wait. Output is 18 fps natively; `frameInterpolation`
-doubles it for twice the price.
+price. Rendered length is shorter than the nominal value (5 → ~4.3 s,
+6.5 → ~5.8 s, 7.5 → ~6.7 s at 18 fps native; `frameInterpolation` doubles it
+to 36 fps for twice the price). Subject identity holds for roughly the first
+2.5–3.5 s, so write the cut at ~3 s, keep one action per shot, and prefer
+several 5-second shots over one long take. `ultimate` is 1080p with the
+longest wait. Price = tool base × preset × duration multiplier (1 / 1.3 /
+1.5) × 2 with interpolation; `auto` draws the preset, so pin it for a
+predictable cost — every submit returns the resolved `quality` with `costUsd`.
 
 ## More like this one
 

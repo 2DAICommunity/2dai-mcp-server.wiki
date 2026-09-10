@@ -125,9 +125,11 @@ the finished clip.
 
 - **Args:** `prompt` (required — camera, motion, mood) · `inputCreationId`
   (required) · `duration` (5, 6.5 or 7.5 s; 7.5 is tier-gated; default 5 —
-  recommended) · `quality` / `style` (`"auto"` default; recommended `ultra`
-  at 5 s, `ultimate` = 1080p) · `frameInterpolation` (18 fps native → doubled,
-  twice the price) · `allowNSFW` · `wait`.
+  recommended; renders ~4.3 / ~5.8 / ~6.7 s at 18 fps) · `quality` (enum
+  `auto` … `ultimate`; recommended `ultra` at 5 s, `ultimate` = 1080p) /
+  `style` · `frameInterpolation` (18 → 36 fps, twice the price) · `allowNSFW`
+  · `wait`. The response carries the resolved `quality`, `costUsd`, and on
+  completion `durationSeconds` / `fps`.
 - **Returns:** generation summary; the preview is a still frame of the clip.
   Save the mp4 with `download_creation`.
 - **Cost:** **spends credit** · scope `generate`.
@@ -160,6 +162,9 @@ rejected, never priced at a default.
 - **Cost:** **spends credit** (by dimension) · scope `generate`.
 
 ### `check_generation`
+
+Takes one `queueId`, or `queueIds` (up to 25) to poll a batch of shots in one call — one line per job,
+finished ones hydrated, no inline previews in batch mode.
 
 Look up a generation by the `queueId` returned when a `generate_*` call
 outlived its wait budget. Reports progress, and returns the finished creation
