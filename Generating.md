@@ -17,7 +17,15 @@ go to disk via `download_creation`.
 That's `generate_image`. Style and quality default to `"auto"` — the server
 picks sensible presets for your tier — and the agent can pass a
 `negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
-`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`.
+`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts can run to 2,500
+characters.
+
+**Which quality?** The ladder is the same for every tool — `fast`, `normal`,
+`high`, `max`, `ultra`, `ultimate`. The recommended everyday pick is **`max`**
+(the best balance of detail and price); **`ultimate`** is the highest
+resolution, for final masters; `fast` and `normal` are for drafts. `ultra` and
+`ultimate` are tier-gated: `get_account` lists which presets the connected
+account may submit, so the agent never has to probe.
 
 ## Working with references
 
@@ -62,11 +70,17 @@ never silently dropped.
 > Animate that image — slow camera push-in, gentle parallax.
 
 `generate_video` animates an existing still creation into a clip of 5, 6.5
-or 7.5 seconds (7.5 is tier-gated; default 6.5). Video costs several times
+or 7.5 seconds (7.5 is tier-gated; default 5). Video costs several times
 an image and takes ~1–3 minutes, so it usually hands back a ticket rather
 than the finished clip — see the wait behavior below. The preview attached
 on completion is a still frame; the mp4 itself goes to disk via
 `download_creation`.
+
+**The recommended shot is `ultra` at 5 seconds** — the best coherence for the
+price. Subjects stay coherent best on short clips, so prefer several
+5-second shots over one long take and cut them together. `ultimate` is 1080p
+with the longest wait. Output is 18 fps natively; `frameInterpolation`
+doubles it for twice the price.
 
 ## More like this one
 

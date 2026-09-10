@@ -60,6 +60,12 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **The model can see what it made.** Finished images come back as inline
   downscaled previews, so the agent can look at the result and iterate;
   full-resolution bytes only ever go to disk.
+- **Recommended presets.** Images: `max` (best balance of detail and price),
+  `ultimate` for the highest resolution. Video: `ultra` at 5 seconds — several
+  short shots beat one long take. `get_account` lists what your tier may use.
+- **A skill for your agent.** The npm package ships `skills/2dai/SKILL.md` —
+  the platform guide (quality ladder, costs, the film recipe, the
+  brand-consistency recipe, what not to do). Point your agent runtime at it.
 - **Wallet data is read-only, structurally.** No tool on this server can
   deposit, withdraw, swap or lock — see [Stats & Wallet](Stats-and-Wallet).
 - **Built on [`2dai-cloud-sdk`](https://github.com/2DAICommunity/2dai-cloud-sdk/wiki).**

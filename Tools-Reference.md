@@ -24,13 +24,21 @@ wallet tool — is free.
 
 ### `get_account`
 
-The connected account: available credit, tier, and the API key's label,
-scopes and spend cap. Agents are told to call this before proposing
-generations, to check there is headroom and the right scopes.
+The connected account: available credit, tier, the API key's label, scopes
+and spend cap, **every quality preset with the account's access** (allowed or
+tier-locked) and the platform recommendation, plus the video durations with
+their locks. Agents are told to call this before proposing generations, to
+check there is headroom and the right scopes — and to read the presets here
+instead of probing them by submitting (a locked preset is refused at submit
+with a 403 and wastes a round-trip).
 
 - **Args:** none.
-- **Returns:** `userId`, `username`, `creditUsd`, `tier`, and the `key`
-  context (label, scopes, `spentUsd`, `spendLimitUsd`).
+- **Returns:** `userId`, `username`, `creditUsd`, `tier`, the `key` context
+  (label, scopes, `spentUsd`, `spendLimitUsd`), `qualities.image` /
+  `qualities.video` (`id`, `name`, `description`, `allowed`, `recommended`),
+  `videoDurations` (`value`, `locked`, `recommended`), `defaultVideoDuration`
+  and a `recommendation` block (image `max`, video `ultra` at 5 s, `ultimate`
+  = highest resolution, prompts ≤ 2,500 chars).
 - **Cost:** free · scope `read`.
 
 ### `get_stats`
@@ -61,9 +69,10 @@ flows, retry semantics and NSFW notes: [Generating](Generating).
 ### `generate_image`
 
 Text-to-image. Style and quality default to `"auto"` — the server picks by
-tier.
+tier. Recommended quality: `max` (best balance of detail and price);
+`ultimate` for the highest resolution.
 
-- **Args:** `prompt` (required, ≤500 chars) · `aspectRatio` (`1:1` default,
+- **Args:** `prompt` (required, ≤2,500 chars) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` · `allowNSFW` · `wait`.
 - **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (the only shareable
@@ -115,9 +124,10 @@ image and takes ~1–3 minutes, so it usually returns a `queueId` rather than
 the finished clip.
 
 - **Args:** `prompt` (required — camera, motion, mood) · `inputCreationId`
-  (required) · `duration` (5, 6.5 or 7.5 s; 7.5 is tier-gated; default 6.5) ·
-  `quality` / `style` (`"auto"` default) · `frameInterpolation` (smoother
-  motion, costs more) · `allowNSFW` · `wait`.
+  (required) · `duration` (5, 6.5 or 7.5 s; 7.5 is tier-gated; default 5 —
+  recommended) · `quality` / `style` (`"auto"` default; recommended `ultra`
+  at 5 s, `ultimate` = 1080p) · `frameInterpolation` (18 fps native → doubled,
+  twice the price) · `allowNSFW` · `wait`.
 - **Returns:** generation summary; the preview is a still frame of the clip.
   Save the mp4 with `download_creation`.
 - **Cost:** **spends credit** · scope `generate`.

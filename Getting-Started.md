@@ -149,8 +149,16 @@ key's label, scopes and spend cap:
 
 ```
 Account yourname — $12.40 credit, tier tier2. Key "claude desktop" has
-scopes [read, generate, manage]; no cap on this key.
+scopes [read, generate, manage]; no cap on this key. image presets: fast,
+normal, high, max (recommended) — locked on this tier: ultra, ultimate.
+video presets: fast, normal, high, max — locked on this tier: ultra,
+ultimate. Video durations: 5s (recommended), 6.5s, 7.5s (locked); default 5s.
 ```
+
+The preset lines are the account's real access: an agent picks from them
+instead of discovering locks by submitting. The package also ships a skill
+for agents — `skills/2dai/SKILL.md` in `node_modules/2dai-mcp-server/` —
+that explains the platform, the presets and the film recipe.
 
 If instead you see a key or scope error, [Troubleshooting](Troubleshooting)
 has the fixes. From here, try:
