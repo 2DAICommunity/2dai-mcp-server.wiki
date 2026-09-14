@@ -74,7 +74,16 @@ tier. Recommended quality: `max` (best balance of detail and price);
 
 - **Args:** `prompt` (required, ≤2,500 chars) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
-  id or `"auto"`) · `negativePrompt` · `allowNSFW` · `wait`.
+  id or `"auto"`) · `negativePrompt` · `allowNSFW` · `enhance` · `wait`.
+- **`enhance`** (default `false`): runs **TIXI**, the 2DAI prompt enhancer,
+  before the image model. TIXI rewrites the brief in a fixed order — subject
+  and action, positions relative to objects and enclosures, secondary
+  elements, setting, style — which removes most scene-logic errors (a hand
+  reaching through glass, a character inside the machine it operates). Turn
+  it on for scenes with several elements or interactions; leave it off when
+  the prompt is already precise and must be honoured verbatim. No extra
+  credit, about 2 s of latency. Your text stays in `prompt`; the rewrite is
+  what the model saw.
 - **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (the only shareable
   link — opens in the owner's 2DAI drive, login prompt if needed), `costUsd`,
   `completedAt`, `width`, `height`, `nsfwRate` (0..1), `nsfwLabel` (`SFW` /
