@@ -17,8 +17,8 @@ go to disk via `download_creation`.
 That's `generate_image`. Style and quality default to `"auto"` — the server
 picks sensible presets for your tier — and the agent can pass a
 `negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
-`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts can run to 2,500
-characters.
+`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier, 1,500 to 20,000
+characters (`get_account` → `promptMaxChars`).
 
 **Which quality?** The ladder is the same for every tool — `fast`, `normal`,
 `high`, `max`, `ultra`, `ultimate`. The recommended everyday pick is **`max`**
@@ -69,23 +69,43 @@ never silently dropped.
 
 > Animate that image — slow camera push-in, gentle parallax.
 
-`generate_video` animates an existing still creation into a clip of 5, 6.5
-or 7.5 seconds (7.5 is tier-gated; default 5). Video costs several times
+`generate_video` animates an existing still creation into a clip of 5, 6
+or 7 seconds (7 is tier-gated; default 5). Video costs several times
 an image and takes ~1–3 minutes, so it usually hands back a ticket rather
 than the finished clip — see the wait behavior below. The preview attached
 on completion is a still frame; the mp4 itself goes to disk via
 `download_creation`.
 
 **The recommended shot is `ultra` at 5 seconds** — the best coherence for the
-price. Rendered length is shorter than the nominal value (5 → ~4.3 s,
-6.5 → ~5.8 s, 7.5 → ~6.7 s at 18 fps native; `frameInterpolation` doubles it
-to 36 fps for twice the price). Subject identity holds for roughly the first
+price. Clips run at 18 fps natively (`frameInterpolation` doubles it to
+36 fps for twice the price). Subject identity holds for roughly the first
 2.5–3.5 s, so write the cut at ~3 s, keep one action per shot, and prefer
 several 5-second shots over one long take. `ultimate` is 1080p with the
 longest wait. Price = tool base × preset × duration multiplier (1 / 1.3 /
 1.5) × 2 with interpolation; `auto` draws the preset (`max` / `ultra` only for
 video — never `ultimate`, ask for it explicitly), so pin it for a predictable
 cost — every submit returns the resolved `quality` with `costUsd`.
+
+### Gen8 Flash (Preview)
+
+> Make a 10-second clip with sound: open on the beach shot, the surfer from my
+> portrait lands the kite and waves at the camera, gulls and surf in the audio.
+
+`generate_video` with `videoModel: "next"` runs **Gen8 Flash**, the preview
+of 2DAI's next video engine. Clips come out **with sound**, from a first frame
+(`inputCreationId`) plus up to 6 `refCreationIds` — characters, props and
+places that stay consistent through the clip (each adds a surcharge) — with
+an optional `aspectRatio` (`auto` keeps the first frame's ratio;
+`frameInterpolation` does not apply). Lengths and presets follow the
+account: `fast` quality and 1, 5, 8 or 10 s at launch, more with the next
+releases and higher tiers — `get_account` lists them as `videoDurationsNext`
+and `qualities.videoNext`, so read them there, never guess; a length or
+preset the account may not submit is refused with a 403 before any charge.
+A 1 s clip carries almost no sound. Long clips render for several minutes:
+expect a `queueId` and collect it with `check_generation`. The prompt is the
+scenario — name the opening frame, the shots in order and the sound you
+expect; in the 2DAI studio the same engine also takes an audio reference
+(music, or a voice to clone) and TIXI writes that scenario for you.
 
 ## More like this one
 

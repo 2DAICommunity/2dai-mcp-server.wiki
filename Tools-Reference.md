@@ -36,9 +36,13 @@ with a 403 and wastes a round-trip).
 - **Returns:** `userId`, `username`, `creditUsd`, `tier`, the `key` context
   (label, scopes, `spentUsd`, `spendLimitUsd`), `qualities.image` /
   `qualities.video` (`id`, `name`, `description`, `allowed`, `recommended`),
-  `videoDurations` (`value`, `locked`, `recommended`), `defaultVideoDuration`
-  and a `recommendation` block (image `max`, video `ultra` at 5 s, `ultimate`
-  = highest resolution, prompts ≤ 2,500 chars).
+  `videoDurations` (`value`, `locked`, `recommended`), `defaultVideoDuration`,
+  `canUseVideo`, and when **Gen8 Flash (Preview)** is open to the account
+  `qualities.videoNext`, `videoDurationsNext` and `defaultVideoDurationNext`
+  (the lengths and presets `generate_video` with `videoModel: "next"` may
+  submit), plus a `recommendation` block (image `max`, video `ultra` at 5 s,
+  `ultimate` = highest resolution, prompts ≤ `promptMaxChars` of the account,
+  1,500 to 20,000).
 - **Cost:** free · scope `read`.
 
 ### `get_stats`
@@ -72,7 +76,7 @@ Text-to-image. Style and quality default to `"auto"` — the server picks by
 tier. Recommended quality: `max` (best balance of detail and price);
 `ultimate` for the highest resolution.
 
-- **Args:** `prompt` (required, ≤2,500 chars) · `aspectRatio` (`1:1` default,
+- **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` · `allowNSFW` · `enhance` · `wait`.
 - **`enhance`** (default `false`): runs **TIXI**, the 2DAI prompt enhancer,
@@ -128,17 +132,25 @@ gets painted.
 
 ### `generate_video`
 
-Animate an existing still creation into a short clip. Costs several times an
-image and takes ~1–3 minutes, so it usually returns a `queueId` rather than
-the finished clip.
+Animate an existing still creation into a short clip — silent on Video, or
+**with sound** on **Gen8 Flash (Preview)** (`videoModel: "next"`). Costs
+several times an image and takes minutes, so it usually returns a `queueId`
+rather than the finished clip.
 
-- **Args:** `prompt` (required — camera, motion, mood) · `inputCreationId`
-  (required) · `duration` (5, 6.5 or 7.5 s; 7.5 is tier-gated; default 5 —
-  recommended; renders ~4.3 / ~5.8 / ~6.7 s at 18 fps) · `quality` (enum
-  `auto` … `ultimate`; recommended `ultra` at 5 s, `ultimate` = 1080p) /
-  `style` · `frameInterpolation` (18 → 36 fps, twice the price) · `allowNSFW`
-  · `wait`. The response carries the resolved `quality`, `costUsd`, and on
-  completion `durationSeconds` / `fps`.
+- **Args:** `prompt` (required — camera, motion, mood; on Gen8 Flash the
+  scenario: opening frame, shots in order, the sound) · `inputCreationId`
+  (required; the opening frame on Gen8 Flash) · `videoModel` (`default` =
+  Video, `next` = Gen8 Flash) · `duration` (Video: 5, 6 or 7 s, 7 is
+  tier-gated, default 5 — recommended · Gen8 Flash: a length from
+  `get_account.videoDurationsNext`, 1, 5, 8 or 10 at launch) · `quality`
+  (enum `auto` … `ultimate`; Video: recommended `ultra` at 5 s, `ultimate` =
+  1080p · Gen8 Flash: a preset from `get_account.qualities.videoNext`, `fast`
+  at launch) / `style` · `refCreationIds` (Gen8 Flash only: up to 6
+  references after the first frame — characters, props, places — each adds a
+  surcharge) · `aspectRatio` (Gen8 Flash only: `auto` keeps the first frame's
+  ratio) · `frameInterpolation` (Video only: 18 → 36 fps, twice the price) ·
+  `allowNSFW` · `wait`. The response carries the resolved `quality`,
+  `costUsd`, `videoModel`, and on completion `durationSeconds` / `fps`.
 - **Returns:** generation summary; the preview is a still frame of the clip.
   Save the mp4 with `download_creation`.
 - **Cost:** **spends credit** · scope `generate`.

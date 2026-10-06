@@ -2,8 +2,9 @@
 
 MCP server for [2DAI](https://2dai.io) — drive your 2DAI account from Claude,
 Cursor, Cline, Windsurf or any other MCP host. Ask your agent to generate
-images and video, upload references, organise your cloud drive, browse the
-public feed, and read your stats and wallet data — in plain language.
+images and video — including **Gen8 Flash (Preview)**, the next video engine,
+with sound — upload references, organise your cloud drive, browse the public
+feed, and read your stats and wallet data — in plain language.
 
 ```json
 {
@@ -25,7 +26,7 @@ is in **[Getting Started](Getting-Started)**.
 | Area | Tools | Highlights |
 |---|---|---|
 | Account & stats | `get_account`, `get_stats` | credit, tier, key scopes; counters, streak, storage, 30/90-day volume + spend, top refs |
-| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image, face/character refs, style transfer, smart edit, video, "more like this", wallpaper expansion |
+| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image, face/character refs, style transfer, smart edit, video, **Gen8 Flash (Preview)** with sound (`videoModel: "next"`), "more like this", wallpaper expansion |
 | Library & search | `list_creations`, `browse_feed`, `upload_image`, `download_creation` | lenses + search + random pick, the public feed, reference uploads, full-res saves |
 | Folders & organising | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
 | Publishing | `publish_creation` | publish / unpublish on the public feed |
@@ -37,14 +38,19 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 
 - **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your host
 - **[Tools Reference](Tools-Reference)** — all 24 tools: arguments, returns, cost
-- **[Generating](Generating)** — image / refs / video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
+- **[Generating](Generating)** — image / refs / video / Gen8 Flash (Preview) / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
 - **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
 - **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
-- **[About the Models](About-the-Models)** — the Gen 7.2 stack, 2DAI❤️ART, private cloud
+- **[About the Models](About-the-Models)** — the Gen 7.2 stack, Gen8 Flash (Preview), 2DAI❤️ART, private cloud
 - **[Troubleshooting](Troubleshooting)** — key/scope errors, host setup issues, timeouts, credit errors
 
 ## Key facts
 
+- **Gen8 Flash (Preview).** `generate_video` with `videoModel: "next"` runs
+  the preview of our next video engine: clips **with sound**, from a first
+  frame plus up to 6 references that stay consistent. `get_account` lists the
+  lengths and presets the account may submit — `fast` and 1 to 10 s at
+  launch, more with the next releases.
 - **npm [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server).**
   Runs locally over **stdio** via `npx` — nothing to install permanently.
   Node 18+.
