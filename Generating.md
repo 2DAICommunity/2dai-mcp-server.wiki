@@ -101,6 +101,11 @@ account: `fast` quality and 1, 5, 8 or 10 s at launch, more with the next
 releases and higher tiers — `get_account` lists them as `videoDurationsNext`
 and `qualities.videoNext`, so read them there, never guess; a length or
 preset the account may not submit is refused with a 403 before any charge.
+Every video style except `raw` (and `auto`) runs TIXI on the prompt and cannot
+switch it off — the style guidance only exists through that rewrite. `style: "raw"`
+sends the prompt verbatim; add `enhance: true` to have TIXI write the motion
+scenario (Video) or the full Gen8 Flash brief from a short idea, and start the
+prompt with `tixi ` for a thinking pass (the word is dropped from what TIXI reads).
 A 1 s clip carries almost no sound. Long clips render for several minutes:
 expect a `queueId` and collect it with `check_generation`. The prompt is the
 scenario — name the opening frame, the shots in order and the sound you

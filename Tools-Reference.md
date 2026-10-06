@@ -148,8 +148,10 @@ rather than the finished clip.
   at launch) / `style` · `refCreationIds` (Gen8 Flash only: up to 6
   references after the first frame — characters, props, places — each adds a
   surcharge) · `aspectRatio` (Gen8 Flash only: `auto` keeps the first frame's
-  ratio) · `frameInterpolation` (Video only: 18 → 36 fps, twice the price) ·
-  `allowNSFW` · `wait`. The response carries the resolved `quality`,
+  ratio) · `enhance` (with `style: "raw"`: TIXI writes the motion scenario or the
+  full Gen8 Flash brief from your idea, a prompt starting with `tixi ` adds a thinking
+  pass; every other style already runs TIXI and cannot switch it off) ·
+  `frameInterpolation` (Video only: 18 → 36 fps, twice the price) · `allowNSFW` · `wait`. The response carries the resolved `quality`,
   `costUsd`, `videoModel`, and on completion `durationSeconds` / `fps`.
 - **Returns:** generation summary; the preview is a still frame of the clip.
   Save the mp4 with `download_creation`.
