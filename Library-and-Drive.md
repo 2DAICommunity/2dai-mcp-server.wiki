@@ -99,9 +99,13 @@ excluded unless `includeNsfw` is set, and every row still carries its
 `list_folders` (scope `read`) pages the folder list — `sort: "index"`
 returns them in the user's manual sidebar order.
 
-## Uploading — `upload_image`
+## Uploading — `upload_image` and `upload_audio`
 
 > Upload `./sketch.png` as a reference and put it in my Refs folder.
+
+An MP3 goes through `upload_audio` instead: it becomes the audio reference
+of a Gen8 Flash clip (`audioCreationId` + `audioUse` on `generate_video`),
+5 minutes max, Holder tier and up, listed with `mediaKind: "audio"`.
 
 Puts a local image (or raw base64) on your cloud drive so generations can
 reference it. Free, `generate` scope, max **10 MB**, jpeg/png/webp. Every

@@ -148,7 +148,11 @@ rather than the finished clip.
   at launch) / `style` · `refCreationIds` (Gen8 Flash only: up to 6
   references after the first frame — characters, props, places — each adds a
   surcharge) · `aspectRatio` (Gen8 Flash only: `auto` keeps the first frame's
-  ratio) · `enhance` (with `style: "raw"`: TIXI writes the motion scenario or the
+  ratio) · `audioCreationId` + `audioUse` (Gen8 Flash only: an MP3 from
+  `upload_audio` as the audio reference — `music` = soundtrack / sound design,
+  `voice` = a voice sample the speaking character follows; counts as one more
+  reference; `AUDIO_REF_NEXT_ONLY` on the default model, `INVALID_AUDIO_REF`
+  when the creation is not an audio file) · `enhance` (with `style: "raw"`: TIXI writes the motion scenario or the
   full Gen8 Flash brief from your idea, a prompt starting with `tixi ` adds a thinking
   pass; every other style already runs TIXI and cannot switch it off) ·
   `frameInterpolation` (Video only: 18 → 36 fps, twice the price) · `allowNSFW` · `wait`. The response carries the resolved `quality`,
@@ -263,6 +267,24 @@ unless `TWODAI_ALLOW_ANY_PATH=1`.
 - **Returns:** `creationId`, `cdnId`, dimensions, `folderId`, and
   `nsfwFlagged` when the moderation pass flagged it.
 - **Cost:** free · scope `generate`.
+
+### `upload_audio`
+
+Upload a local MP3 (or base64 bytes) to the cloud drive so it can be the
+**audio reference** of a Gen8 Flash clip: pass the returned `creationId` as
+`audioCreationId` to `generate_video` with `videoModel: "next"`, with
+`audioUse: "music"` (soundtrack / sound design) or `"voice"` (a voice sample
+the speaking character follows). MP3 only, **5 minutes max** (400
+`AUDIO_TOO_LONG`), Holder tier and up (403 `AUDIO_NOT_ALLOWED`). No vision
+caption — the file name and length label it; the row shows `mediaKind:
+"audio"` in listings. Paths are confined to the working directory unless
+`TWODAI_ALLOW_ANY_PATH=1`.
+
+- **Args:** `path` **or** `base64` (one required) · `filename` ·
+  `targetFolderId` (file it straight into a folder).
+- **Returns:** `creationId`, `cdnId`, `durationSec`, `label`, `folderId`.
+- **Cost:** free · scope `generate`; the reference itself adds one
+  reference surcharge to the clip it is used on.
 
 ### `download_creation`
 

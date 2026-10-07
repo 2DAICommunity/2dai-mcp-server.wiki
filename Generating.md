@@ -109,8 +109,14 @@ prompt with `tixi ` for a thinking pass (the word is dropped from what TIXI read
 A 1 s clip carries almost no sound. Long clips render for several minutes:
 expect a `queueId` and collect it with `check_generation`. The prompt is the
 scenario — name the opening frame, the shots in order and the sound you
-expect; in the 2DAI studio the same engine also takes an audio reference
-(music, or a voice to clone) and TIXI writes that scenario for you.
+expect. The clip can follow an **audio reference** of the account: `upload_audio`
+an MP3 (5 min max, Holder+) and pass it as `audioCreationId` with `audioUse:
+"music"` (soundtrack / sound design) or `"voice"` (a voice sample the speaking
+character follows) — it counts as one more reference for the price, and TIXI
+writes the scenario around it when it runs.
+
+> Upload `./theme.mp3`, then make an 8-second Gen8 Flash clip from the stage
+> shot with it as the soundtrack: the band walks on as the intro swells.
 
 ## More like this one
 
