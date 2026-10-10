@@ -123,9 +123,17 @@ minutes, and never treat it as a zero price.
 
 `upload_image` and `download_creation` paths are sandboxed to the server's
 working directory — symlinks included. Either keep files inside the project,
-or start the server with `TWODAI_ALLOW_ANY_PATH=1` in its `env` block if you
+or start the server with `TWODAI_FILE_ACCESS=any` in its `env` block if you
 accept agents touching arbitrary paths. See
 [Library & Drive](Library-and-Drive#the-file-sandbox).
+
+## "This server runs without filesystem access (hosted mode)"
+
+You are on `mcp.2dai.io` (or a server started with `TWODAI_FILE_ACCESS=none`):
+its disk is not yours. Upload with `base64` instead of `path`; download by
+calling `download_creation` without `savePath` and fetching the `downloadUrl`
+it returns, with the same `Authorization: Bearer` header you send to the
+server.
 
 ## Other messages you may see
 

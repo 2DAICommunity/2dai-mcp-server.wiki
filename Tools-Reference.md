@@ -258,7 +258,8 @@ NSFW-flagged rows are excluded unless `includeNsfw` is set.
 Upload a local image (or base64 bytes) to the cloud drive so it can be used
 as a reference ("use THIS image"). Goes through the platform's moderation
 pass. Max 10 MB; jpeg/png/webp. Paths are confined to the working directory
-unless `TWODAI_ALLOW_ANY_PATH=1`.
+unless `TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send
+`base64` there.
 
 - **Args:** `path` **or** `base64` (one required) · `filename` ·
   `contentType` (with base64) · `targetFolderId` (file it straight into a
@@ -278,7 +279,8 @@ the speaking character follows). MP3 only, **5 minutes max** (400
 `AUDIO_TOO_LONG`), Holder tier and up (403 `AUDIO_NOT_ALLOWED`). No vision
 caption — the file name and length label it; the row shows `mediaKind:
 "audio"` in listings. Paths are confined to the working directory unless
-`TWODAI_ALLOW_ANY_PATH=1`.
+`TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send `base64`
+there.
 
 - **Args:** `path` **or** `base64` (one required) · `filename` ·
   `targetFolderId` (file it straight into a folder).
@@ -293,9 +295,16 @@ written to disk (extension appended automatically). Without it, a downscaled
 preview comes back inline so the model can look at the image — full bytes
 never go through the context window.
 
+**Hosted server (`mcp.2dai.io`)** — no filesystem: `savePath` is refused, and
+the reply carries `downloadUrl`, the full-resolution file on the API. GET it
+with the same `Authorization: Bearer` header you send to the server (public
+creations need none). Videos have no preview: use the URL.
+
 - **Args:** `creationId` (preferred) **or** `cdnId` · `savePath` (confined
-  to the working directory unless `TWODAI_ALLOW_ANY_PATH=1`).
-- **Returns:** the written path, or an inline preview.
+  to the working directory unless `TWODAI_FILE_ACCESS=any`; not on the hosted
+  server) · `watermark` (default true).
+- **Returns:** the written path, or an inline preview — plus `downloadUrl` on
+  the hosted server.
 - **Cost:** free · scope `read`.
 
 ### `get_creation`

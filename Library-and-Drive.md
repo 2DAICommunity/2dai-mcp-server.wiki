@@ -133,6 +133,10 @@ Two behaviors, one tool:
 - **Without `savePath`** — a downscaled preview is returned inline so the
   model can look at the image without pulling megabytes through the context
   window. Videos have no inline form — pass `savePath` for those.
+- **On the hosted server (`mcp.2dai.io`)** — there is no disk of yours to
+  write to, so `savePath` is refused and the reply carries `downloadUrl`: the
+  full-resolution file on the API, to GET with the same `Authorization:
+  Bearer` header you send to the server (public creations need none).
 
 Accepts a `creationId` (preferred) or a raw `cdnId`.
 
@@ -147,5 +151,8 @@ from your machine through an upload, nor scribble outside the project on a
 download.
 
 If you genuinely want whole-disk access, start the server with
-`TWODAI_ALLOW_ANY_PATH=1` in its `env` block — and understand you are
-removing that boundary for every agent that can call these tools.
+`TWODAI_FILE_ACCESS=any` in its `env` block (`TWODAI_ALLOW_ANY_PATH=1` still
+works) — and understand you are removing that boundary for every agent that
+can call these tools. `TWODAI_FILE_ACCESS=none` removes the filesystem
+altogether: uploads take `base64`, downloads hand out `downloadUrl`. That is
+the hosted server's fixed mode — its disk is our container, not your machine.

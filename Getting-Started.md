@@ -102,7 +102,9 @@ its config file is called:
 ### Hosted HTTP — `mcp.2dai.io:800`
 
 Every host that speaks **remote MCP (Streamable HTTP)** can point at the
-hosted server instead of running `npx` locally. Same tools, same behavior,
+hosted server instead of running `npx` locally. Same tools — minus a disk of
+yours: `savePath` and upload `path` are refused there, `download_creation`
+returns `downloadUrl` instead and uploads take `base64`. Same behavior otherwise,
 same account — just delivered over HTTP.
 
 - **Endpoint** — `https://mcp.2dai.io:800/mcp`
@@ -176,5 +178,5 @@ All optional except the key. Set these in the same `env` block:
 | `TWODAI_PREVIEW_MAX_SIDE` | `512` | Longest edge of those previews, in px (64–2048; aspect ratio preserved) |
 | `TWODAI_WAIT_BUDGET_MS` | `45000` | How long a generation call blocks before degrading to a `queueId` (see [Generating](Generating)); `0` = never block |
 | `TWODAI_IDEMPOTENCY_WINDOW_MS` | `30000` | Window in which an identical re-submit is treated as a retry, not a new charge |
-| `TWODAI_ALLOW_ANY_PATH` | `0` | Allow `upload_image` / `download_creation` file paths outside the working directory (see [Library & Drive](Library-and-Drive#the-file-sandbox)) |
+| `TWODAI_FILE_ACCESS` | `cwd` | What `upload_image` / `upload_audio` / `download_creation` file paths may touch: `cwd` (confined to the working directory), `any` (no boundary; `TWODAI_ALLOW_ANY_PATH=1` still means this), `none` (no filesystem — uploads by `base64`, downloads by `downloadUrl`; the hosted server's mode). See [Library & Drive](Library-and-Drive#the-file-sandbox) |
 | `TWODAI_API_BASE` | production API | API origin override (for self-hosted testing) |
