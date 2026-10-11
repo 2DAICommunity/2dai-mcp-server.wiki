@@ -27,6 +27,33 @@ resolution, for final masters; `fast` and `normal` are for drafts. `ultra` and
 `ultimate` are tier-gated: `get_account` lists which presets the connected
 account may submit, so the agent never has to probe.
 
+`generate_image` also takes up to 3 `refCreationIds` as soft guidance
+(characters, products, places the picture should follow); each reference
+adds a surcharge.
+
+### Gen8 Preview images
+
+> Make a concert poster titled "NEON TIDE": the singer from my portrait on
+> the stage of the venue shot, bold white typography, rain and neon.
+
+`generate_image` with `imageModel: "next"` runs **Gen8 Preview images**, the preview
+of 2DAI's next image engine. It keeps up to **6** `refCreationIds` natively
+(3 on the default model) — characters, products, places that stay
+recognisable — renders legible text in the picture and honours long, literal
+prompts: describe the scene plainly, refer to each reference by what it
+shows ("the singer with the red braids", "the neon-lit stage") — never by its
+position ("the second reference") — and avoid keyword lists. The quality ids are the same (`auto` picks `high` or
+`max`), each preset a little pricier than on Gen 7.2, and every reference
+adds a surcharge on both models — `costUsd` on the reply is the truth. The
+channel opens at **Holder**: `get_account` reports `canUseImageNext` and
+`qualities.imageNext` (same ids, `allowed` resolved for the account and the
+key's channel policy), so read them there, never probe; below the gate the
+submit is refused uncharged with the tier that opens it. Finished creations
+are stamped `aiModel: "gen8.0"` with `imageModel: "next"`, and
+`generate_similar` on such a row re-runs it on Gen8 Preview images. The other image tools
+(`generate_with_refs`, `generate_in_artistic_style`, `generate_wallpaper`)
+stay on Gen 7.2 for now.
+
 ## Working with references
 
 `generate_with_refs` covers the four reference tools. Reference ids come from
@@ -57,6 +84,7 @@ to insert, a garment to borrow…)*
 
 | Tool | Max refs |
 |---|---|
+| `generate_image` (`refCreationIds`) | 3 · 6 with `imageModel: "next"` |
 | `face-ref` / `character-ref` | 6 |
 | `style-transfer` | 3 |
 | `smart-edit` | 4 (refs[0] = the image to edit) |
@@ -86,26 +114,28 @@ longest wait. Price = tool base × preset × duration multiplier (1 / 1.3 /
 video — never `ultimate`, ask for it explicitly), so pin it for a predictable
 cost — every submit returns the resolved `quality` with `costUsd`.
 
-### Gen8 Flash (Preview)
+### Gen8 Preview video
 
 > Make a 10-second clip with sound: open on the beach shot, the surfer from my
 > portrait lands the kite and waves at the camera, gulls and surf in the audio.
 
-`generate_video` with `videoModel: "next"` runs **Gen8 Flash**, the preview
+`generate_video` with `videoModel: "next"` runs **Gen8 Preview video**, the preview
 of 2DAI's next video engine. Clips come out **with sound**, from a first frame
 (`inputCreationId`) plus up to 6 `refCreationIds` — characters, props and
 places that stay consistent through the clip (each adds a surcharge) — with
 an optional `aspectRatio` (`auto` keeps the first frame's ratio;
 `frameInterpolation` does not apply). Lengths and presets follow the
-account: `fast` quality and 1, 5, 8 or 10 s at launch, more with the next
-releases and higher tiers — `get_account` lists them as `videoDurationsNext`
+account: `fast` quality and 1, 5, 8 or 10 s from Holder, every preset and
+12, 15, 17 or 20 s at Founder — `get_account` lists them as `videoDurationsNext`
 and `qualities.videoNext`, so read them there, never guess; a length or
 preset the account may not submit is refused with a 403 before any charge.
 Every video style except `raw` (and `auto`) runs TIXI on the prompt and cannot
 switch it off — the style guidance only exists through that rewrite. `style: "raw"`
 sends the prompt verbatim; add `enhance: true` to have TIXI write the motion
-scenario (Video) or the full Gen8 Flash brief from a short idea, and start the
+scenario (Video) or the full Gen8 Preview video brief from a short idea, and start the
 prompt with `tixi ` for a thinking pass (the word is dropped from what TIXI reads).
+Price follows the length (8 s ≈ 1.6×, 10 s ≈ 2×, 20 s ≈ 4× the 5 s price), +33 % per
+reference after the first frame, the audio reference included.
 A 1 s clip carries almost no sound. Long clips render for several minutes:
 expect a `queueId` and collect it with `check_generation`. The prompt is the
 scenario — name the opening frame, the shots in order and the sound you
@@ -115,7 +145,7 @@ an MP3 (5 min max, Holder+) and pass it as `audioCreationId` with `audioUse:
 character follows) — it counts as one more reference for the price, and TIXI
 writes the scenario around it when it runs.
 
-> Upload `./theme.mp3`, then make an 8-second Gen8 Flash clip from the stage
+> Upload `./theme.mp3`, then make an 8-second Gen8 Preview video clip from the stage
 > shot with it as the soundtrack: the band walks on as the intro swells.
 
 ## More like this one

@@ -6,19 +6,27 @@
 > align with our legacy and **2DAI❤️ART** lines. They also run on our own
 > private cloud network.
 
-> **Gen8 Flash (Preview)** — the first public release of our next video
+> **Gen8 Preview video** — the first public release of our next video
 > engine is live behind `generate_video` with `videoModel: "next"`: clips
 > **with sound**, from a first frame plus up to 6 references that stay
 > consistent, and in the studio an audio reference (music, or a voice to
-> clone) with TIXI writing the scenario. `fast` quality and 1 to 10 s at
-> launch; longer clips and every preset follow in the next releases.
+> clone) with TIXI writing the scenario. `fast` quality and 1 to 10 s from
+> Holder; every preset and clips up to 20 s at Founder.
 > `get_account` says whether it is open to the account (`videoDurationsNext`
 > present) and what it may submit.
+
+> **Gen8 Preview images** — the image side of the same generation is live
+> behind `generate_image` with `imageModel: "next"`: up to 6 references kept
+> natively, legible text in the picture, long literal prompts honoured, the
+> same quality ids (Fast to Max from Holder, Ultra from Believer, Ultimate
+> from Supporter), a little pricier than Gen 7.2; `get_account` reports
+> `canUseImageNext` and `qualities.imageNext`. Creations are stamped
+> `aiModel: "gen8.0"` with `imageModel: "next"`.
 
 ## What that means in practice
 
 - **Same weights everywhere.** The images and videos you generate through
-  this MCP server come off the exact same Gen 7.2 stack as the ones you get
+  this MCP server come off the exact same Gen 7.2 and Gen8 stack as the ones you get
   from the 2DAI studio at [2dai.io](https://2dai.io) — no watered-down
   "developer tier", no throttled model.
 - **In-house LLM rewriter.** Prompt enhancement (the "TIXI" pass that expands

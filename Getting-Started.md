@@ -152,13 +152,27 @@ key's label, scopes and spend cap:
 ```
 Account yourname — $12.40 credit, tier tier2. Key "claude desktop" has
 scopes [read, generate, manage]; no cap on this key. image presets: fast,
+normal, high, max (recommended) — locked on this tier: ultra, ultimate. Gen8
+Preview images (generate_image with imageModel "next", up to 6 refCreationIds,
+legible text, a little pricier per preset): Gen8 Preview images presets: fast,
 normal, high, max (recommended) — locked on this tier: ultra, ultimate.
 video presets: fast, normal, high, max — locked on this tier: ultra,
-ultimate. Video durations: 5s (recommended), 6.5s, 7.5s (locked); default 5s.
+ultimate. Video durations: 5s (recommended), 6s, 7s (locked); default 5s.
+Gen8 Preview video (videoModel "next", with sound) durations: 1s, 5s (recommended),
+8s, 10s, 12s (locked), 15s (locked), 17s (locked), 20s (locked); default 5s.
+Gen8 Preview video presets: fast — locked on this tier: normal, high, max, ultra,
+ultimate. An MP3 uploaded with upload_audio can be its audio reference
+(audioCreationId + audioUse "music" / "voice"). Prompts up to 4000
+characters on this account (Believer raises it to 6000). Powered by 2DAI's
+Gen 7.2 model on the 2DAI Private Cloud — and the Gen8 Preview engines, Gen8
+Preview video (the next video engine with sound, generate_video videoModel
+"next"), Gen8 Preview images (generate_image imageModel "next").
 ```
 
-The preset lines are the account's real access: an agent picks from them
-instead of discovering locks by submitting. The package also ships a skill
+The preset and duration lines are the account's real access, for Gen 7 and
+for both Gen8 engines (Gen8 Preview images and Gen8 Preview video): an agent picks from them
+instead of discovering locks by submitting. Locked entries are listed too, so
+the agent can tell the user which tier opens them (Dashboard → Tiers). The package also ships a skill
 for agents — `skills/2dai/SKILL.md` in `node_modules/2dai-mcp-server/` —
 that explains the platform, the presets and the film recipe.
 
