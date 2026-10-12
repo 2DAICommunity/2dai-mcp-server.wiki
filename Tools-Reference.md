@@ -78,7 +78,7 @@ Text-to-image. Style and quality default to `"auto"` — the server picks by
 tier. Recommended quality: `max` (best balance of detail and price);
 `ultimate` for the highest resolution. `imageModel: "next"` runs **Gen8 Preview
 images**: up to 6 references kept natively, legible text, long literal
-prompts, priced on render time at roughly 3× the Gen 7.2 preset — Holder and up (`get_account` →
+prompts, priced on render time at roughly 4–7× the Gen 7.2 preset — Holder and up (`get_account` →
 `canUseImageNext`).
 
 - **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (`default` = Gen 7.2, `next` =
