@@ -108,7 +108,11 @@ of a Gen8 Preview video clip (`audioCreationId` + `audioUse` on `generate_video`
 5 minutes max, Holder tier and up, listed with `mediaKind: "audio"`.
 
 Puts a local image (or raw base64) on your cloud drive so generations can
-reference it. Free, `generate` scope, max **10 MB**, jpeg/png/webp. Every
+reference it — jpeg/png/webp/gif, or an mp4/m4v video clip (the same container,
+stored as mp4; accounts allowed to upload videos only). Free, `generate` scope,
+max **10 MB** on the free tier and up to **100 MB** at Founder (a 413 carries the
+account's actual max). An unreadable file is refused with 400 `INVALID_MEDIA`, a
+DRM-protected clip (iTunes / FairPlay, CENC) with 400 `PROTECTED_MEDIA`. Every
 upload goes through the platform's moderation pass — NSFW beyond the
 account's ceiling is rejected, and a flagged-but-accepted upload comes back
 with `nsfwFlagged` set.
