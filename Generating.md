@@ -56,18 +56,20 @@ stay on Gen 7.2 for now.
 
 ## Working with references
 
-`generate_with_refs` covers the four reference tools. Reference ids come from
+`generate_with_refs` covers the three reference tools, all rendered on the Gen8
+image engine. Reference ids come from
 earlier generations, `upload_image`, or `list_creations` — so flows compose
 naturally:
 
 > Upload `./me.jpg`, then generate a portrait of that person as an astronaut
 > on the moon.
 
-*(upload → face-ref, keeping the face identity across a new scene)*
+*(upload → character-ref, keeping the exact same face across a new scene)*
 
 > Take my most recent creation and put the character in a winter forest.
 
-*(list → character-ref, keeping the whole character consistent)*
+*(list → character-ref again, keeping the whole character consistent — 1–6 shots:
+face photos, full-body shots or a character sheet)*
 
 > Generate a fox in the same style as this painting.
 
@@ -77,7 +79,7 @@ the prompt; an optional `extractionDirective` narrows what to extract)*
 > Remove the crowd in the background of that image, keep the lighting.
 
 *(smart-edit — the first ref is the image to EDIT, the prompt is the edit
-instruction, and up to 3 more refs can ride along as visual support: a logo
+instruction, and up to 5 more refs can ride along as visual support: a logo
 to insert, a garment to borrow…)*
 
 ### Reference caps are strict
@@ -85,9 +87,9 @@ to insert, a garment to borrow…)*
 | Tool | Max refs |
 |---|---|
 | `generate_image` (`refCreationIds`) | 3 · 6 with `imageModel: "next"` |
-| `face-ref` / `character-ref` | 6 |
-| `style-transfer` | 3 |
-| `smart-edit` | 4 (refs[0] = the image to edit) |
+| `character-ref` | 6 |
+| `style-transfer` | 6 |
+| `smart-edit` | 6 (refs[0] = the image to edit) |
 | `generate_wallpaper` extra refs | 3 |
 
 Exceeding a cap rejects the call **before anything is charged** — extras are

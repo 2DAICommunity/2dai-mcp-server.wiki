@@ -109,15 +109,17 @@ prompts, priced on render time at roughly 4–7× the Gen 7.2 preset — Holder 
 
 ### `generate_with_refs`
 
-Image conditioned on existing creations, four ways: `face-ref` keeps a face
-identity across new scenes, `character-ref` keeps a whole character
-consistent, `style-transfer` extracts the *style* of the refs and applies it
-to the prompt, `smart-edit` edits `refCreationIds[0]` following the prompt as
-the edit instruction.
+Image conditioned on existing creations, three ways, all on the Gen8 image
+engine: `character-ref` keeps a character consistent across new scenes (face
+shots, full-body shots or a character sheet; face photos lock the exact same
+face, the prompt drives outfit, pose and scene), `style-transfer` extracts the
+*style* of the refs and applies it to the prompt, `smart-edit` edits
+`refCreationIds[0]` following the prompt as the edit instruction. The former
+`face-ref` tool was merged into `character-ref`.
 
 - **Args:** `tool` (required) · `refCreationIds` (required; strict caps —
-  face/character-ref 1–6, style-transfer 1–3, smart-edit the image to edit
-  plus up to 3 support refs) · `prompt` (required for smart-edit, optional
+  character-ref 1–6, style-transfer 1–6, smart-edit the image to edit
+  plus up to 5 support refs) · `prompt` (required for smart-edit, optional
   for style-transfer) · `aspectRatio` · `quality` · `allowNSFW` ·
   `extractionDirective` (style-transfer only, default `"style"`) · `wait`.
 - **Returns:** same generation summary + inline preview.
@@ -127,12 +129,12 @@ the edit instruction.
 
 Artist Painter: render the prompt as a *new* work in a curated artistic
 style — the subject is painted in the chosen style, unsigned unless the
-prompt asks for a signature. Up to 3 optional subject images anchor what
+prompt asks for a signature. Up to 6 optional subject images anchor what
 gets painted.
 
 - **Args:** `prompt` (optional when `refCreationIds` is given) · `artisticStyleId`
   (from `list_artistic_styles`, or `"auto"` — default — to let the server pick the
-  best-matching style for the prompt) · `refCreationIds` (≤3 subject images) ·
+  best-matching style for the prompt) · `refCreationIds` (≤6 subject images) ·
   `aspectRatio` · `quality` · `allowNSFW` · `wait`.
 - **Returns:** same generation summary + inline preview; the creation carries
   `artisticStyleName`.
