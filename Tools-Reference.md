@@ -244,8 +244,12 @@ detail: [Library & Drive](Library-and-Drive).
   `groupId` (a folder group — every folder filed in it) ·
   `search` (whole-word AND; trailing `*` = prefix) · `sort` (`newest`
   default, `oldest`, `updated`, `size-desc`, `size-asc`, `type-asc`,
-  `type-desc`) · `hideFiled` · `random` · `usedRef` (creations built FROM a
-  given creation).
+  `type-desc`) · `ratioFilter` (1-3 of `square`, `landscape`, `portrait`) ·
+  `from` / `to` (ISO 8601 dates or instants, UTC; a day alone includes that whole day) · `likeFilter` (`liked`, `unliked` — the
+  account's own likes) · `mediaKind` (`image` incl. GIFs, `video`, `audio`;
+  not `audio` with `random`) · `blockNsfw` · `hideFiled` · `random` (one
+  creation from the same filtered set, images and videos only) · `usedRef`
+  (creations built FROM a given creation).
 - **Returns:** slim rows — `creationId`, prompt/description excerpts,
   `toolKind`, `source`, dimensions, folder, trash/public/like state,
   `isOwner` (only when false), `nsfwFlagged` / `nsfwRate` — plus a

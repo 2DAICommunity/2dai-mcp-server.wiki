@@ -36,11 +36,21 @@ with any of the cross-cutting filters.
 - `usedRef` — only creations **built from** a given creation (reference
   slots and lineage, clone families included). "What did I make with this
   face?"
+- `ratioFilter` — one to three of `square`, `landscape`, `portrait`.
+- `from` / `to` — a date range, ISO 8601 dates or instants (UTC). A day alone includes that whole day (`to: "2026-10-20"` keeps the 20th); an unreadable date is refused.
+- `likeFilter` — `liked` keeps the creations this account liked, `unliked`
+  the others; works on every mode, shared folders included (always the
+  account's own likes).
+- `mediaKind` — `image` (GIFs included), `video` (clips) or `audio` (MP3
+  uploads).
+- `blockNsfw` — hide NSFW rows on this call even when the account shows
+  them; the account's own NSFW preference always applies.
 
 **Pagination:** default 20 rows, max 100. Newest-first pages emit a
 `nextBeforeDate` cursor — pass it back to continue; other sorts page with
 `page`. **Random:** `random: true` returns one uniformly-random creation
-from the filtered set instead of a page (not available on the trash).
+from the filtered set instead of a page — images and videos only, so not
+available on the trash nor with `mediaKind: "audio"`.
 
 Rows are deliberately slim — id, prompt/description excerpts, tool, source,
 dimensions, folder and state flags — and carry `nsfwFlagged` / `nsfwRate` so
