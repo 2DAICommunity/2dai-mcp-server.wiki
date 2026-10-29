@@ -11,7 +11,8 @@
 > **with sound**, from a first frame plus up to 6 references that stay
 > consistent, and in the studio an audio reference (music, or a voice to
 > clone) with TIXI writing the scenario. `fast` quality and 1 to 10 s from
-> Holder; every preset and clips up to 20 s at Founder.
+> Holder, `normal` from Believer, `high` from Supporter; every preset and clips
+> up to 20 s at Founder.
 > `get_account` says whether it is open to the account (`videoDurationsNext`
 > present) and what it may submit.
 
@@ -19,7 +20,7 @@
 > behind `generate_image` with `imageModel: "next"`: up to 6 references kept
 > natively, legible text in the picture, long literal prompts honoured, the
 > same quality ids (Fast to Max from Holder, Ultra from Believer, Ultimate
-> from Supporter), priced on render time, roughly four to seven times the Gen 7.2 preset; `get_account` reports
+> from Supporter), priced on render time, about 1.2 to 2.6 times the Gen 7.2 preset; `get_account` reports
 > `canUseImageNext` and `qualities.imageNext`. Creations are stamped
 > `aiModel: "gen8.0"` with `imageModel: "next"`.
 

@@ -56,8 +56,8 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
   frame plus up to 6 references that stay consistent, and since 1.6.0 an
   audio reference of yours (`upload_audio` an MP3, then `audioCreationId` as
   music or a voice sample). `get_account` lists the lengths and presets the
-  account may submit — `fast` and 1 to 10 s from Holder, every preset and
-  up to 20 s at Founder.
+  account may submit — `fast` and 1 to 10 s from Holder, `normal` from
+  Believer, `high` from Supporter, every preset and up to 20 s at Founder.
 - **npm [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server).**
   Runs locally over **stdio** via `npx` — nothing to install permanently.
   Node 18+.

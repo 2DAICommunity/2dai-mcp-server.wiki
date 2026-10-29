@@ -78,7 +78,7 @@ Text-to-image. Style and quality default to `"auto"` — the server picks by
 tier. Recommended quality: `max` (best balance of detail and price);
 `ultimate` for the highest resolution. `imageModel: "next"` runs **Gen8 Preview
 images**: up to 6 references kept natively, legible text, long literal
-prompts, priced on render time at roughly 4–7× the Gen 7.2 preset — Holder and up (`get_account` →
+prompts, priced on render time at about 1.2–2.6× the Gen 7.2 preset — Holder and up (`get_account` →
 `canUseImageNext`).
 
 - **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (`default` = Gen 7.2, `next` =
@@ -155,7 +155,7 @@ rather than the finished clip.
   `get_account.videoDurationsNext`, 1, 5, 8 or 10 from Holder, up to 20 at Founder) · `quality`
   (enum `auto` … `ultimate`; Video: recommended `ultra` at 5 s, `ultimate` =
   1080p · Gen8 Preview video: a preset from `get_account.qualities.videoNext`, `fast`
-  from Holder, every preset at Founder) / `style` · `refCreationIds` (Gen8 Preview video only: up to 6
+  from Holder, `normal` from Believer, `high` from Supporter, every preset at Founder) / `style` · `refCreationIds` (Gen8 Preview video only: up to 6
   references after the first frame — characters, props, places — each adds a
   surcharge) · `aspectRatio` (Gen8 Preview video only: `auto` keeps the first frame's
   ratio) · `audioCreationId` + `audioUse` (Gen8 Preview video only: an MP3 from
