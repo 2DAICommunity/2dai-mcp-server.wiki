@@ -20,7 +20,7 @@
 > behind `generate_image` with `imageModel: "next"`: up to 6 references kept
 > natively, legible text in the picture, long literal prompts honoured, the
 > same quality ids (Fast to Max from Holder, Ultra from Believer, Ultimate
-> from Supporter), priced on render time, about 1.2 to 2.6 times the Gen 7.2 preset; `get_account` reports
+> from Supporter), priced on render time, about 1.1 to 1.9 times the Gen 7.2 preset; `get_account` reports
 > `canUseImageNext` and `qualities.imageNext`. Creations are stamped
 > `aiModel: "gen8.0"` with `imageModel: "next"`.
 

@@ -154,7 +154,7 @@ Account yourname — $12.40 credit, tier tier2. Key "claude desktop" has
 scopes [read, generate, manage]; no cap on this key. image presets: fast,
 normal, high, max (recommended) — locked on this tier: ultra, ultimate. Gen8
 Preview images (generate_image with imageModel "next", up to 6 refCreationIds,
-legible text, priced on render time at about 1.2–2.6× the Gen 7.2 preset): Gen8 Preview images presets: fast,
+legible text, priced on render time at about 1.1–1.9× the Gen 7.2 preset): Gen8 Preview images presets: fast,
 normal, high, max (recommended) — locked on this tier: ultra, ultimate.
 video presets: fast, normal, high, max — locked on this tier: ultra,
 ultimate. Video durations: 5s (recommended), 6s, 7s (locked); default 5s.

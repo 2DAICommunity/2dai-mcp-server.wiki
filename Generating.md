@@ -44,7 +44,7 @@ prompts: describe the scene plainly, refer to each reference by what it
 shows ("the singer with the red braids", "the neon-lit stage") — never by its
 position ("the second reference") — and avoid keyword lists. The quality ids are the same (`auto` follows the
 default model's tier rule — from Holder, a weighted draw over `max` / `ultra` /
-`ultimate` among the presets the tier may submit), each preset priced on render time (about 1.2 to 2.6 times the Gen 7.2 price), and every reference
+`ultimate` among the presets the tier may submit), each preset priced on render time (about 1.1 to 1.9 times the Gen 7.2 price), and every reference
 adds a surcharge on both models — `costUsd` on the reply is the truth. The
 channel opens at **Holder**: `get_account` reports `canUseImageNext` and
 `qualities.imageNext` (same ids, `allowed` resolved for the account and the
