@@ -37,9 +37,9 @@ with a 403 and wastes a round-trip).
   (label, scopes, `spentUsd`, `spendLimitUsd`), `qualities.image` /
   `qualities.video` (`id`, `name`, `description`, `allowed`, `recommended`),
   `videoDurations` (`value`, `locked`, `recommended`), `defaultVideoDuration`,
-  `canUseVideo`, `canUseImageNext` with `qualities.imageNext` (the **Gen8 Preview images**
+  `canUseVideo`, `canUseImageNext` with `qualities.imageNext` (the **Gen8.1 images**
   presets `generate_image` with `imageModel: "next"` may submit, `allowed` resolved),
-  `modelChannels` (the engine behind each channel), and when **Gen8 Preview video** is open to the account
+  `modelChannels` (the engine behind each channel), and when **Gen8.1 video** is open to the account
   `qualities.videoNext`, `videoDurationsNext` and `defaultVideoDurationNext`
   (the lengths and presets `generate_video` with `videoModel: "next"` may
   submit), plus a `recommendation` block (image `max`, video `ultra` at 5 s,
@@ -76,16 +76,16 @@ flows, retry semantics and NSFW notes: [Generating](Generating).
 
 Text-to-image. Style and quality default to `"auto"` — the server picks by
 tier. Recommended quality: `max` (best balance of detail and price);
-`ultimate` for the highest resolution. `imageModel: "next"` runs **Gen8 Preview
+`ultimate` for the highest resolution. `imageModel: "next"` runs **Gen8.1
 images**: up to 6 references kept natively, legible text, long literal
 prompts, priced on render time at about 1.1–1.9× the Gen 7.2 preset — Holder and up (`get_account` →
 `canUseImageNext`).
 
 - **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (`default` = Gen 7.2, `next` =
-  Gen8 Preview images) · `refCreationIds` (up to 3, up to 6 with `imageModel: "next"`; strict — `TOO_MANY_REFS` uncharged;
+  Gen8.1 images) · `refCreationIds` (up to 3, up to 6 with `imageModel: "next"`; strict — `TOO_MANY_REFS` uncharged;
   each adds a surcharge) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
-  id or `"auto"`) · `negativePrompt` (optional — applied by Gen8 Preview images, the Gen7 image engine renders without it) · `allowNSFW` · `enhance` · `wait`.
+  id or `"auto"`) · `negativePrompt` (optional — applied by Gen8.1 images, the Gen7 image engine renders without it) · `allowNSFW` · `enhance` · `wait`.
 - **`enhance`** (default `false`): runs **TIXI**, the 2DAI prompt enhancer,
   before the image model. TIXI rewrites the brief in a fixed order — subject
   and action, positions relative to objects and enclosures, secondary
@@ -97,7 +97,7 @@ prompts, priced on render time at about 1.1–1.9× the Gen 7.2 preset — Holde
   what the model saw.
 - **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (the only shareable
   link — opens in the owner's 2DAI drive, login prompt if needed), `costUsd`,
-  `imageModel` (when the job ran on a channel; `next` = Gen8 Preview images),
+  `imageModel` (when the job ran on a channel; `next` = Gen8.1 images),
   `startedAt` (once a worker picked the job up), `completedAt`, `width`, `height`, `nsfwRate` (0..1), `nsfwLabel` (`SFW` /
   `Suggestive` / `Near-nude` / `Adult NSFW` / `Prohibited`), `nsfwFlagged`
   (only when true), `description` (vision-derived caption — withheld and
@@ -143,27 +143,27 @@ gets painted.
 ### `generate_video`
 
 Animate an existing still creation into a short clip — silent on Video, or
-**with sound** on **Gen8 Preview video** (`videoModel: "next"`). Costs
+**with sound** on **Gen8.1 video** (`videoModel: "next"`). Costs
 several times an image and takes minutes, so it usually returns a `queueId`
 rather than the finished clip.
 
-- **Args:** `prompt` (required — camera, motion, mood; on Gen8 Preview video the
+- **Args:** `prompt` (required — camera, motion, mood; on Gen8.1 video the
   scenario: opening frame, shots in order, the sound) · `inputCreationId`
-  (required; the opening frame on Gen8 Preview video) · `videoModel` (`default` =
-  Video, `next` = Gen8 Preview video) · `duration` (Video: 5, 6 or 7 s, 7 is
-  tier-gated, default 5 — recommended · Gen8 Preview video: a length from
+  (required; the opening frame on Gen8.1 video) · `videoModel` (`default` =
+  Video, `next` = Gen8.1 video) · `duration` (Video: 5, 6 or 7 s, 7 is
+  tier-gated, default 5 — recommended · Gen8.1 video: a length from
   `get_account.videoDurationsNext`, 1, 5, 8 or 10 from Holder, up to 20 at Founder) · `quality`
   (enum `auto` … `ultimate`; Video: recommended `ultra` at 5 s, `ultimate` =
-  1080p · Gen8 Preview video: a preset from `get_account.qualities.videoNext`, `fast`
-  from Holder, `normal` from Believer, `high` from Supporter, every preset at Founder) / `style` · `refCreationIds` (Gen8 Preview video only: up to 6
+  1080p · Gen8.1 video: a preset from `get_account.qualities.videoNext`, `fast`
+  from Holder, `normal` from Believer, `high` from Supporter, every preset at Founder) / `style` · `refCreationIds` (Gen8.1 video only: up to 6
   references after the first frame — characters, props, places — each adds a
-  surcharge) · `aspectRatio` (Gen8 Preview video only: `auto` keeps the first frame's
-  ratio) · `audioCreationId` + `audioUse` (Gen8 Preview video only: an MP3 from
+  surcharge) · `aspectRatio` (Gen8.1 video only: `auto` keeps the first frame's
+  ratio) · `audioCreationId` + `audioUse` (Gen8.1 video only: an MP3 from
   `upload_audio` as the audio reference — `music` = soundtrack / sound design,
   `voice` = a voice sample the speaking character follows; counts as one more
   reference; `AUDIO_REF_NEXT_ONLY` on the default model, `INVALID_AUDIO_REF`
   when the creation is not an audio file) · `enhance` (with `style: "raw"`: TIXI writes the motion scenario or the
-  full Gen8 Preview video brief from your idea, a prompt starting with `tixi ` adds a thinking
+  full Gen8.1 video brief from your idea, a prompt starting with `tixi ` adds a thinking
   pass; every other style already runs TIXI and cannot switch it off) ·
   `frameInterpolation` (Video only: 18 → 36 fps, twice the price) · `allowNSFW` · `wait`. The response carries the resolved `quality`,
   `costUsd`, `videoModel`, and on completion `durationSeconds` / `fps`.
@@ -286,7 +286,7 @@ unless `TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send
 ### `upload_audio`
 
 Upload a local MP3 (or base64 bytes) to the cloud drive so it can be the
-**audio reference** of a Gen8 Preview video clip: pass the returned `creationId` as
+**audio reference** of a Gen8.1 video clip: pass the returned `creationId` as
 `audioCreationId` to `generate_video` with `videoModel: "next"`, with
 `audioUse: "music"` (soundtrack / sound design) or `"voice"` (a voice sample
 the speaking character follows). MP3 only, **5 minutes max** (400

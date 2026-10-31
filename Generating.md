@@ -31,13 +31,12 @@ account may submit, so the agent never has to probe.
 (characters, products, places the picture should follow); each reference
 adds a surcharge.
 
-### Gen8 Preview images
+### Gen8.1 images
 
 > Make a concert poster titled "NEON TIDE": the singer from my portrait on
 > the stage of the venue shot, bold white typography, rain and neon.
 
-`generate_image` with `imageModel: "next"` runs **Gen8 Preview images**, the preview
-of 2DAI's next image engine. It keeps up to **6** `refCreationIds` natively
+`generate_image` with `imageModel: "next"` runs **Gen8.1 images**, 2DAI's next image engine. It keeps up to **6** `refCreationIds` natively
 (3 on the default model) — characters, products, places that stay
 recognisable — renders legible text in the picture and honours long, literal
 prompts: describe the scene plainly, refer to each reference by what it
@@ -50,8 +49,8 @@ channel opens at **Holder**: `get_account` reports `canUseImageNext` and
 `qualities.imageNext` (same ids, `allowed` resolved for the account and the
 key's channel policy), so read them there, never probe; below the gate the
 submit is refused uncharged with the tier that opens it. Finished creations
-are stamped `aiModel: "gen8.0"` with `imageModel: "next"`, and
-`generate_similar` on such a row re-runs it on Gen8 Preview images. The other image tools
+are stamped `aiModel: "gen8.1"` (rows rendered before the Gen8.1 release keep `"gen8.0"`) with `imageModel: "next"`, and
+`generate_similar` on such a row re-runs it on Gen8.1 images. The other image tools
 (`generate_with_refs`, `generate_in_artistic_style`, `generate_wallpaper`)
 stay on Gen 7.2 for now.
 
@@ -117,13 +116,12 @@ longest wait. Price = tool base × preset × duration multiplier (1 / 1.3 /
 video — never `ultimate`, ask for it explicitly), so pin it for a predictable
 cost — every submit returns the resolved `quality` with `costUsd`.
 
-### Gen8 Preview video
+### Gen8.1 video
 
 > Make a 10-second clip with sound: open on the beach shot, the surfer from my
 > portrait lands the kite and waves at the camera, gulls and surf in the audio.
 
-`generate_video` with `videoModel: "next"` runs **Gen8 Preview video**, the preview
-of 2DAI's next video engine. Clips come out **with sound**, from a first frame
+`generate_video` with `videoModel: "next"` runs **Gen8.1 video**, 2DAI's next video engine. Clips come out **with sound**, from a first frame
 (`inputCreationId`) plus up to 6 `refCreationIds` — characters, props and
 places that stay consistent through the clip (each adds a surcharge) — with
 an optional `aspectRatio` (`auto` keeps the first frame's ratio;
@@ -135,7 +133,7 @@ preset the account may not submit is refused with a 403 before any charge.
 Every video style except `raw` (and `auto`) runs TIXI on the prompt and cannot
 switch it off — the style guidance only exists through that rewrite. `style: "raw"`
 sends the prompt verbatim; add `enhance: true` to have TIXI write the motion
-scenario (Video) or the full Gen8 Preview video brief from a short idea, and start the
+scenario (Video) or the full Gen8.1 video brief from a short idea, and start the
 prompt with `tixi ` for a thinking pass (the word is dropped from what TIXI reads).
 Price follows the render time, which grows faster than the length (8 s ≈ 1.7–2.2×,
 10 s ≈ 2.2–3.4×, 20 s ≈ 6–12× the 5 s price, higher presets at the top of each range),
@@ -149,7 +147,7 @@ an MP3 (5 min max, Holder+) and pass it as `audioCreationId` with `audioUse:
 character follows) — it counts as one more reference for the price, and TIXI
 writes the scenario around it when it runs.
 
-> Upload `./theme.mp3`, then make an 8-second Gen8 Preview video clip from the stage
+> Upload `./theme.mp3`, then make an 8-second Gen8.1 video clip from the stage
 > shot with it as the soundtrack: the band walks on as the intro swells.
 
 ## More like this one

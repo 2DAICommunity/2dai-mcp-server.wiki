@@ -140,7 +140,7 @@ server.
 | Message says… | It means |
 |---|---|
 | "Blocked by content moderation" | The prompt or upload tripped moderation beyond the account's NSFW settings — rephrase, or adjust the account policy on 2dai.io |
-| "Your tier does not include this option" | A tier-gated option (a video length, an `ultra` / `ultimate` preset, Gen8 Preview images below Holder) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
+| "Your tier does not include this option" | A tier-gated option (a video length, an `ultra` / `ultimate` preset, Gen8.1 images below Holder) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
 | `KEY_POLICY_CHANNEL` | The API key's policy stops at the `default` model channel: `imageModel` / `videoModel: "next"` is refused uncharged — submit on the default model or use a key without a channel policy |
 | `TOO_MANY_REFS` | A tool's strict reference cap (`generate_image`: 3, or 6 with `imageModel: "next"`) — nothing was charged, drop references |
 | "Too many generations already running" | The account's parallel-queue cap — wait for one to land or poll with `check_generation` |

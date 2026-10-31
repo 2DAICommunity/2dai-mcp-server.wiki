@@ -2,8 +2,8 @@
 
 MCP server for [2DAI](https://2dai.io) — drive your 2DAI account from Claude,
 Cursor, Cline, Windsurf or any other MCP host. Ask your agent to generate
-images and video — including the two **Gen8 Preview** engines: Gen8 Preview video, the next video engine
-with sound and your own audio reference, and Gen8 Preview images with 6 references — upload references, organise your cloud drive, browse the public
+images and video — including the two **Gen8.1** engines: Gen8.1 video, the next video engine
+with sound and your own audio reference, and Gen8.1 images with 6 references — upload references, organise your cloud drive, browse the public
 feed, and read your stats and wallet data — in plain language.
 
 ```json
@@ -26,7 +26,7 @@ is in **[Getting Started](Getting-Started)**.
 | Area | Tools | Highlights |
 |---|---|---|
 | Account & stats | `get_account`, `get_stats` | credit, tier, key scopes; counters, streak, storage, 30/90-day volume + spend, top refs |
-| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image (incl. **Gen8 Preview images** with 6 references, `imageModel: "next"`), face/character refs, style transfer, smart edit, video, **Gen8 Preview video** with sound (`videoModel: "next"`), "more like this", wallpaper expansion |
+| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image (incl. **Gen8.1 images** with 6 references, `imageModel: "next"`), face/character refs, style transfer, smart edit, video, **Gen8.1 video** with sound (`videoModel: "next"`), "more like this", wallpaper expansion |
 | Library & search | `list_creations`, `browse_feed`, `upload_image`, `upload_audio`, `download_creation` | lenses + search + random pick, the public feed, reference uploads, full-res saves |
 | Folders & organising | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
 | Publishing | `publish_creation` | publish / unpublish on the public feed |
@@ -38,21 +38,21 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 
 - **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your host
 - **[Tools Reference](Tools-Reference)** — all 24 tools: arguments, returns, cost
-- **[Generating](Generating)** — image / Gen8 Preview images / refs / video / Gen8 Preview video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
+- **[Generating](Generating)** — image / Gen8.1 images / refs / video / Gen8.1 video / similar / wallpaper flows, the wait-vs-ticket behavior, safe retries
 - **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
 - **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
-- **[About the Models](About-the-Models)** — the Gen 7.2 stack, Gen8 Preview (video with sound, images), 2DAI❤️ART, private cloud
+- **[About the Models](About-the-Models)** — the Gen 7.2 stack, Gen8.1 (video with sound, images), 2DAI❤️ART, private cloud
 - **[Troubleshooting](Troubleshooting)** — key/scope errors, host setup issues, timeouts, credit errors
 
 ## Key facts
 
-- **Gen8 Preview images.** `generate_image` with `imageModel: "next"` runs
-  the preview of our next image engine: up to 6 references kept natively,
+- **Gen8.1 images.** `generate_image` with `imageModel: "next"` runs
+  our next image engine: up to 6 references kept natively,
   legible text, long literal prompts, the same quality ids. Holder and up —
   `get_account` reports `canUseImageNext` and `qualities.imageNext`; every
   reference adds a surcharge on both image models.
-- **Gen8 Preview video.** `generate_video` with `videoModel: "next"` runs
-  the preview of our next video engine: clips **with sound**, from a first
+- **Gen8.1 video.** `generate_video` with `videoModel: "next"` runs
+  our next video engine: clips **with sound**, from a first
   frame plus up to 6 references that stay consistent, and since 1.6.0 an
   audio reference of yours (`upload_audio` an MP3, then `audioCreationId` as
   music or a voice sample). `get_account` lists the lengths and presets the

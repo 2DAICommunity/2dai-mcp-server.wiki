@@ -6,7 +6,7 @@
 > align with our legacy and **2DAI❤️ART** lines. They also run on our own
 > private cloud network.
 
-> **Gen8 Preview video** — the first public release of our next video
+> **Gen8.1 video** — the first public release of our next video
 > engine is live behind `generate_video` with `videoModel: "next"`: clips
 > **with sound**, from a first frame plus up to 6 references that stay
 > consistent, and in the studio an audio reference (music, or a voice to
@@ -16,13 +16,14 @@
 > `get_account` says whether it is open to the account (`videoDurationsNext`
 > present) and what it may submit.
 
-> **Gen8 Preview images** — the image side of the same generation is live
+> **Gen8.1 images** — the image side of the same generation is live
 > behind `generate_image` with `imageModel: "next"`: up to 6 references kept
 > natively, legible text in the picture, long literal prompts honoured, the
 > same quality ids (Fast to Max from Holder, Ultra from Believer, Ultimate
 > from Supporter), priced on render time, about 1.1 to 1.9 times the Gen 7.2 preset; `get_account` reports
 > `canUseImageNext` and `qualities.imageNext`. Creations are stamped
-> `aiModel: "gen8.0"` with `imageModel: "next"`.
+> `aiModel: "gen8.1"` with `imageModel: "next"` (rows rendered before the Gen8.1 release keep
+> `"gen8.0"`).
 
 ## What that means in practice
 
