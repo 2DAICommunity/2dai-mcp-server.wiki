@@ -46,6 +46,11 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 
 ## Key facts
 
+- **Pass the aspect ratio, always.** The shape comes only from
+  `aspectRatio` (default square `1:1`), never from the prompt. Phone wallpaper
+  or story = `9:16`, tablet portrait = `3:4`, desktop = `16:9`; "widescreen"
+  alone means landscape. Full table:
+  [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio).
 - **Gen8.1 images.** `generate_image` with `imageModel: "next"` runs
   our next image engine: up to 6 references kept natively,
   legible text, long literal prompts, the same quality ids. Holder and up —

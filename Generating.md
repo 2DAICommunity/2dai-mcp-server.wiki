@@ -31,6 +31,41 @@ account may submit, so the agent never has to probe.
 (characters, products, places the picture should follow); each reference
 adds a surcharge.
 
+### Choosing the aspect ratio
+
+`aspectRatio` is the only thing that decides the shape of the picture: the
+words in the prompt ("iPhone", "widescreen", "portrait", "poster") never
+change it, and the default is a square `1:1`. Always pass the ratio of the
+place the picture is going to, picked from this table:
+
+| Where the picture goes | `aspectRatio` | Name in the 2DAI studio | Gen8.1 images at `max` |
+|---|---|---|---|
+| **Phone wallpaper** (iPhone, Android), story, Reels, TikTok, Shorts | **`9:16`** | Portrait Widescreen | 1072 × 1872 |
+| Tablet in portrait (iPad), Instagram portrait post, poster | `3:4` | Portrait Standard | 1248 × 1600 |
+| Book cover, character sheet, print in portrait | `2:3` | Portrait Photo | — |
+| Avatar, profile picture, square feed post | `1:1` | Square | — |
+| Photo print, postcard, X/Twitter feed image | `3:2` | Landscape Photo | — |
+| Tablet in landscape, classic monitor, illustration | `4:3` | Landscape Standard | 1600 × 1248 |
+| **Desktop or laptop wallpaper** (MacBook, PC), YouTube cover, video thumbnail | **`16:9`** | Widescreen | 1872 × 1072 |
+
+Read the request the way a person would:
+
+- **"widescreen" on its own means landscape `16:9`.** A phone held upright is
+  the opposite: an "iPhone wallpaper", a "phone widescreen" or a "vertical"
+  picture is **`9:16`** (the studio calls it *Portrait Widescreen*).
+- **`4:3` and `3:2` are landscape** (wider than tall); `3:4` and `2:3` are
+  their portrait twins. Never use `4:3` for a phone.
+- One device, one ratio: when the user asks for a set (iPhone + iPad +
+  MacBook), generate one picture per device with its own ratio rather than one
+  picture reused everywhere.
+- Check the reply: `width` and `height` come back with every generation — a
+  phone picture must have `height > width`.
+
+The `generate_wallpaper` dimensions (`standard` 4:3, `photo` 3:2,
+`widescreen` 16:9, `ultrawide` 21:9) are **landscape desktop formats only**:
+they extend an existing creation sideways for a monitor. For a phone
+wallpaper, generate the picture directly in `9:16` with `generate_image`.
+
 ### Gen8.1 images
 
 > Make a concert poster titled "NEON TIDE": the singer from my portrait on
@@ -168,8 +203,11 @@ stored).
 
 `generate_wallpaper` expands a creation into a wallpaper format — the
 original content is preserved and the surroundings painted outward.
-Dimensions: `standard`, `photo`, `widescreen`, `ultrawide`; the dimension
-drives the price, and quality is fixed at Ultra. An optional prompt and up
+Dimensions: `standard` (4:3), `photo` (3:2), `widescreen` (16:9),
+`ultrawide` (21:9) — all landscape, for monitors; the dimension drives the
+price, and quality is fixed at Ultra. A phone wallpaper is not a
+`generate_wallpaper` job: generate it in `9:16` (see
+[Choosing the aspect ratio](#choosing-the-aspect-ratio)). An optional prompt and up
 to 3 extra refs steer the newly painted areas.
 
 ## Wait vs ticket

@@ -84,7 +84,9 @@ prompts, priced on render time at about 1.1–1.9× the Gen 7.2 preset — Holde
 - **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (`default` = Gen 7.2, `next` =
   Gen8.1 images) · `refCreationIds` (up to 3, up to 6 with `imageModel: "next"`; strict — `TOO_MANY_REFS` uncharged;
   each adds a surcharge) · `aspectRatio` (`1:1` default,
-  `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`) · `quality` / `style` (preset
+  `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` — phone wallpaper / story = `9:16`, tablet portrait = `3:4`,
+  desktop = `16:9`; "widescreen" alone is landscape; see
+  [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio)) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` (optional — applied by Gen8.1 images, the Gen7 image engine renders without it) · `allowNSFW` · `enhance` · `wait`.
 - **`enhance`** (default `false`): runs **TIXI**, the 2DAI prompt enhancer,
   before the image model. TIXI rewrites the brief in a fixed order — subject
@@ -192,7 +194,8 @@ preserved and the surroundings are painted outward. Quality is fixed at Ultra
 rejected, never priced at a default.
 
 - **Args:** `inputCreationId` (required) · `dimension` (required:
-  `standard`, `photo`, `widescreen`, `ultrawide`) · `refCreationIds` (up to 3
+  `standard` 4:3, `photo` 3:2, `widescreen` 16:9, `ultrawide` 21:9 — landscape monitor formats only; a phone
+  wallpaper is a `9:16` `generate_image`, not a wallpaper job) · `refCreationIds` (up to 3
   extra refs to steer the new areas) · `prompt` (optional guidance) ·
   `allowNSFW` · `wait`.
 - **Returns:** generation summary + preview.
