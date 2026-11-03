@@ -20,16 +20,13 @@ picks sensible presets for your tier — and the agent can pass a
 `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier, 1,500 to 20,000
 characters (`get_account` → `promptMaxChars`).
 
-**Which quality?** The ladder is the same for every tool — `fast`, `normal`,
+**Which quality?** The ids are the same for every tool — `fast`, `normal`,
 `high`, `max`, `ultra`, `ultimate`. The recommended everyday pick is **`max`**
 (the best balance of detail and price); **`ultimate`** is the highest
-resolution, for final masters; `fast` and `normal` are for drafts. `ultra` and
-`ultimate` are tier-gated: `get_account` lists which presets the connected
-account may submit, so the agent never has to probe.
-
-`generate_image` also takes up to 3 `refCreationIds` as soft guidance
-(characters, products, places the picture should follow); each reference
-adds a surcharge.
+resolution, for final masters; `fast` and `normal` are for drafts. Every
+preset above `normal` is tier-gated (see [Tiers](#tiers)): `get_account` lists
+which presets the connected account may submit and gives the best pick open
+to it (`recommendation.image`), so the agent never has to probe.
 
 ### Choosing the aspect ratio
 
@@ -38,7 +35,7 @@ words in the prompt ("iPhone", "widescreen", "portrait", "poster") never
 change it, and the default is a square `1:1`. Always pass the ratio of the
 place the picture is going to, picked from this table:
 
-| Where the picture goes | `aspectRatio` | Name in the 2DAI studio | Gen8.1 images at `max` |
+| Where the picture goes | `aspectRatio` | Name in the 2DAI studio | Size at `max` |
 |---|---|---|---|
 | **Phone wallpaper** (iPhone, Android), story, Reels, TikTok, Shorts | **`9:16`** | Portrait Widescreen | 1072 × 1872 |
 | Tablet in portrait (iPad), Instagram portrait post, poster | `3:4` | Portrait Standard | 1248 × 1600 |
@@ -66,33 +63,57 @@ The `generate_wallpaper` dimensions (`standard` 4:3, `photo` 3:2,
 they extend an existing creation sideways for a monitor. For a phone
 wallpaper, generate the picture directly in `9:16` with `generate_image`.
 
-### Gen8.1 images
+### Up to 6 references, legible text
 
 > Make a concert poster titled "NEON TIDE": the singer from my portrait on
 > the stage of the venue shot, bold white typography, rain and neon.
 
-`generate_image` with `imageModel: "next"` runs **Gen8.1 images**, 2DAI's next image engine. It keeps up to **6** `refCreationIds` natively
-(3 on the default model) — characters, products, places that stay
-recognisable — renders legible text in the picture and honours long, literal
-prompts: describe the scene plainly, refer to each reference by what it
-shows ("the singer with the red braids", "the neon-lit stage") — never by its
-position ("the second reference") — and avoid keyword lists. The quality ids are the same (`auto` follows the
-default model's tier rule — from Holder, a weighted draw over `max` / `ultra` /
-`ultimate` among the presets the tier may submit), each preset priced on render time (about 1.1 to 1.9 times the Gen 7.2 price), and every reference
-adds a surcharge on both models — `costUsd` on the reply is the truth. The
-channel opens at **Holder**: `get_account` reports `canUseImageNext` and
-`qualities.imageNext` (same ids, `allowed` resolved for the account and the
-key's channel policy), so read them there, never probe; below the gate the
-submit is refused uncharged with the tier that opens it. Finished creations
-are stamped `aiModel: "gen8.1"` (rows rendered before the Gen8.1 release keep `"gen8.0"`) with `imageModel: "next"`, and
-`generate_similar` on such a row re-runs it on Gen8.1 images. The other image tools
-(`generate_with_refs`, `generate_in_artistic_style`, `generate_wallpaper`)
-stay on Gen 7.2 for now.
+`generate_image` keeps up to **6** `refCreationIds` natively — characters,
+products, places that stay recognisable — renders legible text in the picture
+and honours long, literal prompts: describe the scene plainly, refer to each
+reference by what it shows ("the singer with the red braids", "the neon-lit
+stage") — never by its position ("the second reference") — and avoid keyword
+lists. Each preset is priced on render time and every reference adds a
+surcharge — `costUsd` on the reply is the truth. `negativePrompt` is applied at
+every preset. Finished creations are stamped `aiModel: "gen8.1"`
+and `imageEngine: "gen8"`.
+
+### Channels and engines
+
+`get_account` names the engine behind each channel and what it takes
+(`platform.engines`); today the default channels of `generate_image` and
+`generate_video` run the Gen8 engines (Gen8.1). `next` (`imageModel` /
+`videoModel`) is kept for the next engine: until 2026-11-17 it serves the same
+engine as the default channel; after that it answers `IMAGE_MODEL_UNAVAILABLE` /
+`VIDEO_MODEL_UNAVAILABLE`, uncharged, until an engine opens it. Leave both
+parameters unset.
+
+### Tiers
+
+Presets and clip lengths open by tier. `get_account` resolves them for the
+connected account — read them there; this table is the reference at the time
+of writing:
+
+| Tier | Image presets | Video presets | Video lengths |
+|---|---|---|---|
+| Guest | `fast`, `normal` | — (no video) | — |
+| Explorer | + `high` | `fast` | 1, 5 s |
+| Holder | + `max` | + `normal` | + 8 s |
+| Believer | + `ultra` | + `high` | + 10 s |
+| Supporter | + `ultimate` | `fast`, `normal`, `high` | + 12 s |
+| Founder | every preset | + `max`, `ultra`, `ultimate` | + 15, 17, 20 s |
+
+`"auto"` picks within the tier — images: `normal` for a Guest, `high` for an
+Explorer, from Holder a weighted draw over `max` / `ultra` / `ultimate` among
+the presets the tier opens; video: `high` when the tier opens it, else the best
+of `normal` / `fast`, never `ultra` / `ultimate`. The reference tools follow
+the image column. A preset or length above the tier is refused, uncharged,
+with the tier that opens it.
 
 ## Working with references
 
 `generate_with_refs` covers the three reference tools, all rendered on the Gen8
-image engine. Reference ids come from
+image engine with the image presets of [Tiers](#tiers). Reference ids come from
 earlier generations, `upload_image`, or `list_creations` — so flows compose
 naturally:
 
@@ -121,11 +142,13 @@ to insert, a garment to borrow…)*
 
 | Tool | Max refs |
 |---|---|
-| `generate_image` (`refCreationIds`) | 3 · 6 with `imageModel: "next"` |
+| `generate_image` (`refCreationIds`) | 6 |
 | `character-ref` | 6 |
 | `style-transfer` | 6 |
 | `smart-edit` | 6 (refs[0] = the image to edit) |
+| `generate_in_artistic_style` subject refs | 6 |
 | `generate_wallpaper` extra refs | 3 |
+| `generate_video` | the first frame + 6 `refCreationIds` |
 
 Exceeding a cap rejects the call **before anything is charged** — extras are
 never silently dropped.
@@ -134,56 +157,69 @@ never silently dropped.
 
 > Animate that image — slow camera push-in, gentle parallax.
 
-`generate_video` animates an existing still creation into a clip of 5, 6
-or 7 seconds (7 is tier-gated; default 5). Video costs several times
-an image and takes ~1–3 minutes, so it usually hands back a ticket rather
-than the finished clip — see the wait behavior below. The preview attached
-on completion is a still frame; the mp4 itself goes to disk via
-`download_creation`.
+`generate_video` animates an existing still creation into a clip **with
+sound**, from the first frame (`inputCreationId`) plus up to 6
+`refCreationIds` — characters, props and places that stay consistent through
+the clip (each adds 5 % of the price) — with an optional `aspectRatio`
+(`auto`, the default, keeps the first frame's ratio). Video opens at
+**Explorer**. A clip renders for minutes, so the tool usually hands back a
+ticket rather than the finished clip — see the wait behavior below; never
+submit again to retry. The preview attached on completion is a still frame;
+the mp4 itself goes to disk via `download_creation`.
 
-**The recommended shot is `ultra` at 5 seconds** — the best coherence for the
-price. Clips run at 18 fps natively (`frameInterpolation` doubles it to
-36 fps for twice the price). Subject identity holds for roughly the first
-2.5–3.5 s, so write the cut at ~3 s, keep one action per shot, and prefer
-several 5-second shots over one long take. `ultimate` is 1080p with the
-longest wait. Price = tool base × preset × duration multiplier (1 / 1.3 /
-1.5) × 2 with interpolation; `auto` draws the preset (`max` / `ultra` only for
-video — never `ultimate`, ask for it explicitly), so pin it for a predictable
-cost — every submit returns the resolved `quality` with `costUsd`.
+**Lengths** are exact seconds: one of `get_account` → `videoDurations` (1, 5,
+8, 10, 12, 15, 17 or 20, opened by tier — see [Tiers](#tiers); default 5). Any
+other length — the retired 6 / 7 s included — is refused with
+`INVALID_DURATION`, uncharged, and the reply lists the lengths the channel
+renders. Clips come out at 24 fps at the length asked; `durationSeconds` on the
+reply is measured on the file, up to about 0.25 s longer (a 1 s clip runs about
+1.6 s and carries almost no sound).
 
-### Gen8.1 video
+**Presets.** The recommended shot is **`high`** at 5 seconds; `ultimate` is the
+highest resolution with the longest wait. `get_account` → `recommendation.video`
+gives the best pick open to the account. Price follows the render time, which
+grows faster than the length (8 s ≈ 1.7–2.2×, 10 s ≈ 2.2–3.4×, 20 s ≈ 6–12×
+the 5 s price, higher presets at the top of each range), +5 % per reference
+after the first frame, the audio reference included; `auto` draws the preset,
+so pin it for a predictable cost — every submit returns the resolved `quality`
+with `costUsd`.
+
+**Audio reference.** The clip can follow an MP3 of the account: `upload_audio`
+it (5 min max, from Explorer, like video) and pass it as `audioCreationId` with
+`audioUse: "music"` (soundtrack / sound design) or `"voice"` (a voice sample the
+speaking character follows) — it counts as one more reference for the price,
+and TIXI writes the scenario around it when it runs.
 
 > Make a 10-second clip with sound: open on the beach shot, the surfer from my
 > portrait lands the kite and waves at the camera, gulls and surf in the audio.
 
-`generate_video` with `videoModel: "next"` runs **Gen8.1 video**, 2DAI's next video engine. Clips come out **with sound**, from a first frame
-(`inputCreationId`) plus up to 6 `refCreationIds` — characters, props and
-places that stay consistent through the clip (each adds a surcharge) — with
-an optional `aspectRatio` (`auto` keeps the first frame's ratio;
-`frameInterpolation` does not apply). Lengths and presets follow the
-account: `fast` quality and 1, 5, 8 or 10 s from Holder, `normal` from
-Believer, `high` from Supporter, every preset and 12, 15, 17 or 20 s at Founder — `get_account` lists them as `videoDurationsNext`
-and `qualities.videoNext`, so read them there, never guess; a length or
-preset the account may not submit is refused with a 403 before any charge.
-Every video style except `raw` (and `auto`) runs TIXI on the prompt and cannot
-switch it off — the style guidance only exists through that rewrite. `style: "raw"`
-sends the prompt verbatim; add `enhance: true` to have TIXI write the motion
-scenario (Video) or the full Gen8.1 video brief from a short idea, and start the
-prompt with `tixi ` for a thinking pass (the word is dropped from what TIXI reads).
-Price follows the render time, which grows faster than the length (8 s ≈ 1.7–2.2×,
-10 s ≈ 2.2–3.4×, 20 s ≈ 6–12× the 5 s price, higher presets at the top of each range),
-+5 % per reference after the first frame, the audio reference included.
-A 1 s clip carries almost no sound. Long clips render for several minutes:
-expect a `queueId` and collect it with `check_generation`. The prompt is the
-scenario — name the opening frame, the shots in order and the sound you
-expect. The clip can follow an **audio reference** of the account: `upload_audio`
-an MP3 (5 min max, Holder+) and pass it as `audioCreationId` with `audioUse:
-"music"` (soundtrack / sound design) or `"voice"` (a voice sample the speaking
-character follows) — it counts as one more reference for the price, and TIXI
-writes the scenario around it when it runs.
+> Upload `./theme.mp3`, then make an 8-second clip from the stage shot with it
+> as the soundtrack: the band walks on as the intro swells.
 
-> Upload `./theme.mp3`, then make an 8-second Gen8.1 video clip from the stage
-> shot with it as the soundtrack: the band walks on as the intro swells.
+**Styles and TIXI.** Every video style except `raw` (and `auto`) runs TIXI on
+the prompt and cannot switch it off — the style guidance only exists through
+that rewrite. `style: "raw"` sends the prompt verbatim; add `enhance: true` to
+have TIXI write the full brief (shots, pictures, sound) from a short idea, and
+start the prompt with `tixi ` for a thinking pass (the word is dropped from
+what TIXI reads).
+
+**Writing a clip yourself** (`style: "raw"`) — the shape TIXI follows:
+
+- The first frame is the opening shot: describe the scene as it is at 0 s
+  (place, light, who is there), then the changes in the order they happen.
+  Do not announce the ending up front.
+- About one shot per 1.7–2 s: 1 s = 1 shot, 5 s = 2–3, 8 s = 4, 10 s = 5,
+  12 s = 6, 15 s = 8, 17 s = 10, 20 s = 12, at least 1.5 s each; under 3 s keep
+  one continuous shot. One camera idea per shot, about one action and one
+  reaction.
+- Give every reference one job (identity, wardrobe, product, place, style) and
+  anchor each subject with concrete details — face, hair, garments and their
+  colours — rather than "the same woman"; naming the colours of the subjects
+  and of the light helps keep them steady from shot to shot.
+- Write each sound next to the action that makes it, spoken lines in quotes
+  with their language, and music as instruments, tempo and dynamics.
+- Ask for on-screen text only when you need it, in quotes; otherwise say there
+  is none.
 
 ## More like this one
 
@@ -193,7 +229,12 @@ writes the scenario around it when it runs.
 the original parameters (prompt, style, quality, dimensions, references)
 from the stored creation, so there is nothing to reconstruct and nothing to
 get subtly wrong. Charged at the usual price; the new creation records its
-parent. Two kinds of rows can't be re-derived and are refused: raw uploads
+parent. It replays on the engine that serves the source's kind today: a clip
+rendered on an older engine comes back with sound at the Gen8 length nearest
+to its rendered length, and a row from the `next` channel replays on the
+default channel. A length or a preset the account can no longer submit is never a refusal: the clip steps down
+to the longest length the tier and the key allow (`duration` on the queued reply, `durationSeconds` on the result), a locked preset replays as
+`auto`. Two kinds of rows can't be re-derived and are refused: raw uploads
 (nothing was generated) and wallpaper outputs (their pricing dimension isn't
 stored).
 
@@ -201,8 +242,8 @@ stored).
 
 > Turn this into an ultrawide wallpaper, extend the sky.
 
-`generate_wallpaper` expands a creation into a wallpaper format — the
-original content is preserved and the surroundings painted outward.
+`generate_wallpaper` expands a creation into a wallpaper format, on its own
+engine — the original content is preserved and the surroundings painted outward.
 Dimensions: `standard` (4:3), `photo` (3:2), `widescreen` (16:9),
 `ultrawide` (21:9) — all landscape, for monitors; the dimension drives the
 price, and quality is fixed at Ultra. A phone wallpaper is not a

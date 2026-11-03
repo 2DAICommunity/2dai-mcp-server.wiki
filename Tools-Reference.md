@@ -1,11 +1,11 @@
 # Tools Reference
 
-All 24 tools, grouped the way agents use them. Every tool returns a
+All 25 tools, grouped the way agents use them. Every tool returns a
 human-readable summary line **plus** a structured JSON block, so both the
 model and any scripted consumer get what they need. Errors come back as tool
 errors with an actionable one-liner — never a crashed server.
 
-**Cost at a glance:** only the five `generate_*` submission tools spend
+**Cost at a glance:** only the six `generate_*` submission tools spend
 credit. Everything else — every read, upload, download, organise, publish and
 wallet tool — is free.
 
@@ -13,7 +13,7 @@ wallet tool — is free.
 |---|---|---|
 | [Account & stats](#account--stats) | `get_account`, `get_stats` | `read` |
 | [Generating](#generating) | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | `generate` (checks: `read`) |
-| [Library & search](#library--search) | `list_creations`, `browse_feed`, `get_creation`, `upload_image`, `download_creation` | `read` (upload: `generate`) |
+| [Library & search](#library--search) | `list_creations`, `browse_feed`, `get_creation`, `upload_image`, `upload_audio`, `download_creation` | `read` (uploads: `generate`) |
 | [Folders & organising](#folders--organising) | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | `manage` (listing: `read`) |
 | [Publishing](#publishing) | `publish_creation` | `publish` |
 | [Wallet (read-only)](#wallet-read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | `finance` (price: `read`) |
@@ -26,25 +26,29 @@ wallet tool — is free.
 
 The connected account: available credit, tier, the API key's label, scopes
 and spend cap, **every quality preset with the account's access** (allowed or
-tier-locked) and the platform recommendation, plus the video durations with
-their locks. Agents are told to call this before proposing generations, to
+tier-locked) and the best pick open to it, the video lengths with their locks,
+and **the engine behind each channel** with what it takes. Agents are told to call this before proposing generations, to
 check there is headroom and the right scopes — and to read the presets here
 instead of probing them by submitting (a locked preset is refused at submit
 with a 403 and wastes a round-trip).
 
 - **Args:** none.
 - **Returns:** `userId`, `username`, `creditUsd`, `tier`, the `key` context
-  (label, scopes, `spentUsd`, `spendLimitUsd`), `qualities.image` /
-  `qualities.video` (`id`, `name`, `description`, `allowed`, `recommended`),
-  `videoDurations` (`value`, `locked`, `recommended`), `defaultVideoDuration`,
-  `canUseVideo`, `canUseImageNext` with `qualities.imageNext` (the **Gen8.1 images**
-  presets `generate_image` with `imageModel: "next"` may submit, `allowed` resolved),
-  `modelChannels` (the engine behind each channel), and when **Gen8.1 video** is open to the account
-  `qualities.videoNext`, `videoDurationsNext` and `defaultVideoDurationNext`
-  (the lengths and presets `generate_video` with `videoModel: "next"` may
-  submit), plus a `recommendation` block (image `max`, video `ultra` at 5 s,
-  `ultimate` = highest resolution, prompts ≤ `promptMaxChars` of the account,
-  1,500 to 20,000).
+  (label, scopes, `spentUsd`, `spendLimitUsd`, and on a key with a policy its
+  ceilings `maxQuality`, `maxVideoQuality`, `maxVideoDurationSec`),
+  `qualities.image` / `qualities.video` (`id`, `name`, `description`,
+  `allowed`, `recommended`; `qualities.imageNext` / `videoNext` for the `next`
+  channel, empty while it is closed), `videoDurations` (`value` in exact seconds,
+  `locked`, `recommended`), `defaultVideoDuration`, `canUseVideo`,
+  `canUseImageNext`, `modelChannels` / `modelLabels` (the engine behind each
+  channel), and while the `next` channel is open `videoDurationsNext` and
+  `defaultVideoDurationNext`. A `recommendation`
+  block gives the best preset open to the account — the platform pick (image
+  `max`, video `high`) when the tier opens it, else the best one below it;
+  video with the recommended length — and the prompt cap (`promptMaxChars`,
+  1,500 to 20,000). A `platform` block names the engine behind each channel
+  and what it takes (`platform.engines`), the default label
+  (`platform.model`) and the stack sentence (`platform.about`).
 - **Cost:** free · scope `read`.
 
 ### `get_stats`
@@ -66,7 +70,7 @@ line is a ready-made summary; the JSON block has the detail. See
 
 ## Generating
 
-All five submission tools share the same wait behavior: they block up to the
+All six submission tools share the same wait behavior: they block up to the
 wait budget (~45 s by default) and return the finished creation with an
 inline preview — or, if the job outlives the budget, a `queueId` to collect
 with `check_generation`. Pass `wait: false` for the ticket immediately. Full
@@ -76,18 +80,17 @@ flows, retry semantics and NSFW notes: [Generating](Generating).
 
 Text-to-image. Style and quality default to `"auto"` — the server picks by
 tier. Recommended quality: `max` (best balance of detail and price);
-`ultimate` for the highest resolution. `imageModel: "next"` runs **Gen8.1
-images**: up to 6 references kept natively, legible text, long literal
-prompts, priced on render time at about 1.1–1.9× the Gen 7.2 preset — Holder and up (`get_account` →
-`canUseImageNext`).
+`ultimate` for the highest resolution — `get_account` → `recommendation.image`
+gives the best pick open to the account. Up to 6 references kept natively,
+legible text, long literal prompts, priced on render time.
 
-- **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (`default` = Gen 7.2, `next` =
-  Gen8.1 images) · `refCreationIds` (up to 3, up to 6 with `imageModel: "next"`; strict — `TOO_MANY_REFS` uncharged;
-  each adds a surcharge) · `aspectRatio` (`1:1` default,
+- **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (leave unset; `next` is kept
+  for the next engine — see [Channels](Generating#channels-and-engines)) · `refCreationIds` (up to 6; strict —
+  `TOO_MANY_REFS` uncharged; each adds a surcharge) · `aspectRatio` (`1:1` default,
   `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` — phone wallpaper / story = `9:16`, tablet portrait = `3:4`,
   desktop = `16:9`; "widescreen" alone is landscape; see
   [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio)) · `quality` / `style` (preset
-  id or `"auto"`) · `negativePrompt` (optional — applied by Gen8.1 images, the Gen7 image engine renders without it) · `allowNSFW` · `enhance` · `wait`.
+  id or `"auto"`) · `negativePrompt` (optional — applied at every preset) · `allowNSFW` · `enhance` · `wait`.
 - **`enhance`** (default `false`): runs **TIXI**, the 2DAI prompt enhancer,
   before the image model. TIXI rewrites the brief in a fixed order — subject
   and action, positions relative to objects and enclosures, secondary
@@ -99,7 +102,7 @@ prompts, priced on render time at about 1.1–1.9× the Gen 7.2 preset — Holde
   what the model saw.
 - **Returns:** `queueId`, `status`, `creationId`, `viewUrl` (the only shareable
   link — opens in the owner's 2DAI drive, login prompt if needed), `costUsd`,
-  `imageModel` (when the job ran on a channel; `next` = Gen8.1 images),
+  `imageModel` (the channel the job was submitted on), `aiModel` and `imageEngine` (what rendered it),
   `startedAt` (once a worker picked the job up), `completedAt`, `width`, `height`, `nsfwRate` (0..1), `nsfwLabel` (`SFW` /
   `Suggestive` / `Near-nude` / `Adult NSFW` / `Prohibited`), `nsfwFlagged`
   (only when true), `description` (vision-derived caption — withheld and
@@ -144,41 +147,46 @@ gets painted.
 
 ### `generate_video`
 
-Animate an existing still creation into a short clip — silent on Video, or
-**with sound** on **Gen8.1 video** (`videoModel: "next"`). Costs
-several times an image and takes minutes, so it usually returns a `queueId`
-rather than the finished clip.
+Animate an existing still creation into a short clip **with sound**. Costs
+several times an image and renders for minutes, so it usually returns a
+`queueId` rather than the finished clip — collect it with `check_generation`,
+never submit again.
 
-- **Args:** `prompt` (required — camera, motion, mood; on Gen8.1 video the
+- **Args:** `prompt` (required — camera, motion, mood; with `style: "raw"` the
   scenario: opening frame, shots in order, the sound) · `inputCreationId`
-  (required; the opening frame on Gen8.1 video) · `videoModel` (`default` =
-  Video, `next` = Gen8.1 video) · `duration` (Video: 5, 6 or 7 s, 7 is
-  tier-gated, default 5 — recommended · Gen8.1 video: a length from
-  `get_account.videoDurationsNext`, 1, 5, 8 or 10 from Holder, up to 20 at Founder) · `quality`
-  (enum `auto` … `ultimate`; Video: recommended `ultra` at 5 s, `ultimate` =
-  1080p · Gen8.1 video: a preset from `get_account.qualities.videoNext`, `fast`
-  from Holder, `normal` from Believer, `high` from Supporter, every preset at Founder) / `style` · `refCreationIds` (Gen8.1 video only: up to 6
-  references after the first frame — characters, props, places — each adds a
-  surcharge) · `aspectRatio` (Gen8.1 video only: `auto` keeps the first frame's
-  ratio) · `audioCreationId` + `audioUse` (Gen8.1 video only: an MP3 from
+  (required; the opening frame) · `videoModel` (leave unset; `next` is kept for
+  the next engine — see [Channels](Generating#channels-and-engines)) ·
+  `duration` (exact seconds: a length from `get_account.videoDurations` that is
+  not locked, default 5; any other length is refused with `INVALID_DURATION`,
+  uncharged) · `quality` (enum `auto` … `ultimate`: a preset from
+  `get_account.qualities.video`, recommended `high`; `auto` takes `high` when
+  the tier opens it, else the best of `normal` / `fast`) / `style` ·
+  `refCreationIds` (up to 6 references after the first frame — characters,
+  props, places — each adds 5 % of the price) · `aspectRatio` (`auto` keeps
+  the first frame's ratio) · `audioCreationId` + `audioUse` (an MP3 from
   `upload_audio` as the audio reference — `music` = soundtrack / sound design,
   `voice` = a voice sample the speaking character follows; counts as one more
-  reference; `AUDIO_REF_NEXT_ONLY` on the default model, `INVALID_AUDIO_REF`
-  when the creation is not an audio file) · `enhance` (with `style: "raw"`: TIXI writes the motion scenario or the
-  full Gen8.1 video brief from your idea, a prompt starting with `tixi ` adds a thinking
-  pass; every other style already runs TIXI and cannot switch it off) ·
-  `frameInterpolation` (Video only: 18 → 36 fps, twice the price) · `allowNSFW` · `wait`. The response carries the resolved `quality`,
-  `costUsd`, `videoModel`, and on completion `durationSeconds` / `fps`.
+  reference; `INVALID_AUDIO_REF` when the creation is not an audio file) ·
+  `enhance` (with `style: "raw"`: TIXI writes the full brief from your idea, a
+  prompt starting with `tixi ` adds a thinking pass; every other style already
+  runs TIXI and cannot switch it off) · `allowNSFW` · `wait`. The response
+  carries the resolved `quality`, `costUsd`, `videoModel`, `aiModel`,
+  `videoEngine`, and on completion `durationSeconds` / `fps` (measured on the
+  file, 24 fps).
 - **Returns:** generation summary; the preview is a still frame of the clip.
   Save the mp4 with `download_creation`.
-- **Cost:** **spends credit** · scope `generate`.
+- **Cost:** **spends credit** · scope `generate`. Video opens at Explorer.
 
 ### `generate_similar`
 
 "More like this one" — the **server** re-derives the original tool's
 parameters (prompt, style, quality, dimensions, references) from the stored
 creation and submits a fresh generation. No parameters to reconstruct. Raw
-uploads and wallpaper outputs can't be re-derived and are refused.
+uploads and wallpaper outputs can't be re-derived and are refused. A clip
+rendered on an older engine replays with sound at the Gen8 length nearest to
+its rendered length; a row from the `next` channel replays on the default channel. A length or preset the
+account has lost since is not refused: the clip steps down to the longest length the tier and the key allow, a
+locked preset replays as `auto` (the reply carries the resolved `quality`).
 
 - **Args:** `creationId` (required) · `wait`.
 - **Returns:** generation summary + preview; the new creation records its
@@ -189,7 +197,7 @@ uploads and wallpaper outputs can't be re-derived and are refused.
 ### `generate_wallpaper`
 
 Expand an existing creation into a wallpaper format — the original content is
-preserved and the surroundings are painted outward. Quality is fixed at Ultra
+preserved and the surroundings are painted outward, on its own engine. Quality is fixed at Ultra
 (no quality knob); the **dimension drives the price**. Unknown dimensions are
 rejected, never priced at a default.
 
@@ -289,11 +297,11 @@ unless `TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send
 ### `upload_audio`
 
 Upload a local MP3 (or base64 bytes) to the cloud drive so it can be the
-**audio reference** of a Gen8.1 video clip: pass the returned `creationId` as
-`audioCreationId` to `generate_video` with `videoModel: "next"`, with
+**audio reference** of a video clip: pass the returned `creationId` as
+`audioCreationId` to `generate_video`, with
 `audioUse: "music"` (soundtrack / sound design) or `"voice"` (a voice sample
 the speaking character follows). MP3 only, **5 minutes max** (400
-`AUDIO_TOO_LONG`), Holder tier and up (403 `AUDIO_NOT_ALLOWED`). No vision
+`AUDIO_TOO_LONG`), from Explorer, like video (403 `AUDIO_NOT_ALLOWED` below). No vision
 caption — the file name and length label it; the row shows `mediaKind:
 "audio"` in listings. Paths are confined to the working directory unless
 `TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send `base64`

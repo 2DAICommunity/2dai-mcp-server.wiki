@@ -1,34 +1,30 @@
 # About the models
 
-> We currently use our **Gen 7.2** model, and unlike others, we don't resell
-> model access. All our models originate from the open-source community or
-> our own R&D — we then disassemble, modify, fine-tune and optimize them to
-> align with our legacy and **2DAI❤️ART** lines. They also run on our own
-> private cloud network.
+> 2DAI runs its own models, and unlike others, we don't resell model access.
+> All our models originate from the open-source community or our own R&D — we
+> then disassemble, modify, fine-tune and optimize them to align with our
+> legacy and **2DAI❤️ART** lines. They also run on our own private cloud
+> network.
 
-> **Gen8.1 video** — the first public release of our next video
-> engine is live behind `generate_video` with `videoModel: "next"`: clips
-> **with sound**, from a first frame plus up to 6 references that stay
-> consistent, and in the studio an audio reference (music, or a voice to
-> clone) with TIXI writing the scenario. `fast` quality and 1 to 10 s from
-> Holder, `normal` from Believer, `high` from Supporter; every preset and clips
-> up to 20 s at Founder.
-> `get_account` says whether it is open to the account (`videoDurationsNext`
-> present) and what it may submit.
+> **The engine behind each channel** is reported by `get_account`, never
+> hard-coded in the tools: `platform.engines` says what each one takes, and
+> `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
+> family: "Gen8", label: "Gen8.1" }`). Today `generate_image` and
+> `generate_video` run **Gen8.1** on their default channel: images with up to 6
+> references kept natively, legible text and long literal prompts; video
+> **with sound**, from a first frame plus up to 6 references, an optional ratio
+> and an optional audio reference. `generate_wallpaper` keeps its own engine.
 
-> **Gen8.1 images** — the image side of the same generation is live
-> behind `generate_image` with `imageModel: "next"`: up to 6 references kept
-> natively, legible text in the picture, long literal prompts honoured, the
-> same quality ids (Fast to Max from Holder, Ultra from Believer, Ultimate
-> from Supporter), priced on render time, about 1.1 to 1.9 times the Gen 7.2 preset; `get_account` reports
-> `canUseImageNext` and `qualities.imageNext`. Creations are stamped
-> `aiModel: "gen8.1"` with `imageModel: "next"` (rows rendered before the Gen8.1 release keep
-> `"gen8.0"`).
+> **The `next` channels** (`videoModel: "next"`, `imageModel: "next"`) are
+> kept for the next engine. Until 2026-11-17 they serve the same engine as the
+> default channel; after that they answer `VIDEO_MODEL_UNAVAILABLE` /
+> `IMAGE_MODEL_UNAVAILABLE`, uncharged, until an engine opens them
+> (`get_account` → `modelChannels`). Leave both parameters unset.
 
 ## What that means in practice
 
 - **Same weights everywhere.** The images and videos you generate through
-  this MCP server come off the exact same Gen 7.2 and Gen8 stack as the ones you get
+  this MCP server come off the exact same stack as the ones you get
   from the 2DAI studio at [2dai.io](https://2dai.io) — no watered-down
   "developer tier", no throttled model.
 - **In-house LLM rewriter.** Prompt enhancement (the "TIXI" pass that expands
@@ -40,17 +36,25 @@
 
 ## Runtime signal for agents
 
-Every `get_account` response carries a `platform` block:
+Every `get_account` response carries a `platform` block, built from what the server reports:
 
 ```json
 {
   "platform": {
-    "model": "Gen 7.2",
+    "model": "Gen8.1",
+    "engines": {
+      "video": { "default": "Gen8.1 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference", "next": "closed — kept for the next engine" },
+      "image": { "default": "Gen8.1 — up to 6 refCreationIds read natively, legible text in the picture, long literal prompts, negativePrompt applied at every preset", "next": "closed — kept for the next engine" }
+    },
     "privateCloud": true,
-    "about": "We currently use our Gen 7.2 model, …"
+    "about": "2DAI runs its own Gen8.1 models, and unlike others, we don't resell model access. …"
   }
 }
 ```
+
+Until 2026-11-17 the `next` lines read "same engine as the default channel, until the next channel closes".
+Generation replies add `aiModel` (`"gen8.1"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
+a wallpaper carries those of the wallpaper engine.
 
 Server-level MCP instructions also mention the stack, so an agent that reads
 its briefing at connect time can answer "what powers you?" without an extra
@@ -59,5 +63,5 @@ tool call.
 ## Versioning
 
 The model version bumps forward when we retrain — `get_account.platform.model`
-is always authoritative. The MCP server itself follows its own semver
+and the `aiModel` of each creation are always authoritative. The MCP server itself follows its own semver
 independently of the model version.

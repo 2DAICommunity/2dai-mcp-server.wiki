@@ -114,8 +114,8 @@ returns them in the user's manual sidebar order.
 > Upload `./sketch.png` as a reference and put it in my Refs folder.
 
 An MP3 goes through `upload_audio` instead: it becomes the audio reference
-of a Gen8.1 video clip (`audioCreationId` + `audioUse` on `generate_video`),
-5 minutes max, Holder tier and up, listed with `mediaKind: "audio"`.
+of a video clip (`audioCreationId` + `audioUse` on `generate_video`),
+5 minutes max, from Explorer (like video), listed with `mediaKind: "audio"`.
 
 Puts a local image (or raw base64) on your cloud drive so generations can
 reference it — jpeg/png/webp/gif, or an mp4/m4v video clip (the same container,

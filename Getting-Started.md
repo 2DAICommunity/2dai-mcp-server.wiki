@@ -151,27 +151,25 @@ key's label, scopes and spend cap:
 
 ```
 Account yourname — $12.40 credit, tier tier2. Key "claude desktop" has
-scopes [read, generate, manage]; no cap on this key. image presets: fast,
-normal, high, max (recommended) — locked on this tier: ultra, ultimate. Gen8.1
-images (generate_image with imageModel "next", up to 6 refCreationIds,
-legible text, priced on render time at about 1.1–1.9× the Gen 7.2 preset): Gen8.1 images presets: fast,
-normal, high, max (recommended) — locked on this tier: ultra, ultimate.
-video presets: fast, normal, high, max — locked on this tier: ultra,
-ultimate. Video durations: 5s (recommended), 6s, 7s (locked); default 5s.
-Gen8.1 video (videoModel "next", with sound) durations: 1s, 5s (recommended),
-8s, 10s, 12s (locked), 15s (locked), 17s (locked), 20s (locked); default 5s.
-Gen8.1 video presets: fast — locked on this tier: normal, high, max, ultra,
-ultimate. An MP3 uploaded with upload_audio can be its audio reference
-(audioCreationId + audioUse "music" / "voice"). Prompts up to 4000
-characters on this account (Believer raises it to 6000). Powered by 2DAI's
-Gen 7.2 model on the 2DAI Private Cloud — and the Gen8.1 engines, Gen8.1
-video (the next video engine with sound, generate_video videoModel
-"next"), Gen8.1 images (generate_image imageModel "next").
+scopes [read, generate, manage]; no cap on this key. Images (generate_image,
+default channel — Gen8.1 — up to 6 refCreationIds read natively, legible text
+in the picture, long literal prompts, negativePrompt applied at every
+preset): presets fast, normal, high, max (recommended) — locked on this tier:
+ultra, ultimate. imageModel "next" is closed (kept for the next engine): omit
+imageModel. Video (generate_video, default channel — Gen8.1 — clips with
+sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and
+an optional audio reference): presets fast, normal — locked on this tier:
+high, max, ultra, ultimate; lengths 1s, 5s (recommended), 8s, 10s (locked),
+12s (locked), 15s (locked), 17s (locked), 20s (locked); default 5s.
+videoModel "next" is closed (kept for the next engine): omit videoModel.
+Prompts up to 4000 characters on this account (Believer raises it to 6000).
+Powered by 2DAI's own Gen8.1 models on the 2DAI Private Cloud.
 ```
 
-The preset and duration lines are the account's real access, for Gen 7 and
-for both Gen8 engines (Gen8.1 images and Gen8.1 video): an agent picks from them
-instead of discovering locks by submitting. Locked entries are listed too, so
+The engine names, preset and length lines are the account's real access, read from the server: an agent picks
+from them instead of discovering locks by submitting. Until 2026-11-17 the two "next" lines read "serves the same
+engine (Gen8.1) as the default channel until it closes: omit …". A key with a policy adds one line with its
+ceilings (quality, video quality, clip length). Locked entries are listed too, so
 the agent can tell the user which tier opens them (Dashboard → Tiers). The package also ships a skill
 for agents — `skills/2dai/SKILL.md` in `node_modules/2dai-mcp-server/` —
 that explains the platform, the presets and the film recipe.

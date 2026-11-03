@@ -140,9 +140,13 @@ server.
 | Message says… | It means |
 |---|---|
 | "Blocked by content moderation" | The prompt or upload tripped moderation beyond the account's NSFW settings — rephrase, or adjust the account policy on 2dai.io |
-| "Your tier does not include this option" | A tier-gated option (a video length, an `ultra` / `ultimate` preset, Gen8.1 images below Holder) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
-| `KEY_POLICY_CHANNEL` | The API key's policy stops at the `default` model channel: `imageModel` / `videoModel: "next"` is refused uncharged — submit on the default model or use a key without a channel policy |
-| `TOO_MANY_REFS` | A tool's strict reference cap (`generate_image`: 3, or 6 with `imageModel: "next"`) — nothing was charged, drop references |
+| "Your tier does not include this option" | A tier-gated option (a preset or a video length above the tier, video below Explorer — see [Tiers](Generating#tiers)) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
+| `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE` | `videoModel` / `imageModel: "next"` on a closed channel (it is kept for the next engine) — nothing was charged; submit again without the parameter |
+| `INVALID_DURATION` | A clip length the channel does not render (the retired 6 / 7 s included) — nothing was charged; the message lists the lengths, pick an unlocked one from `get_account` → `videoDurations` |
+| `GENERATION_PAUSED` | Submits are frozen for a short maintenance — nothing was charged or queued; try again in a few minutes |
+| `KEY_POLICY_QUALITY` / `KEY_POLICY_DURATION` | The API key's own policy caps the preset or the clip length (`get_account` → `key`) — nothing was charged; submit at or under the cap, or use a key without that policy |
+| `KEY_POLICY_CHANNEL` | The API key's policy stops at the `default` model channel: `imageModel` / `videoModel: "next"` is refused uncharged — submit on the default channel or use a key without a channel policy |
+| `TOO_MANY_REFS` | A tool's strict reference cap (6 on `generate_image` and the reference tools, the first frame + 6 on `generate_video`, 3 extra on `generate_wallpaper`) — nothing was charged, drop references |
 | "Too many generations already running" | The account's parallel-queue cap — wait for one to land or poll with `check_generation` |
 | "Rate limited" | Sustained call pressure — space the calls out a few seconds |
 | Similar-generation refused | Raw uploads and wallpaper outputs can't be re-derived by `generate_similar`, by design — generate them fresh instead |
