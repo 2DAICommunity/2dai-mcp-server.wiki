@@ -47,7 +47,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 
 - **Pass the aspect ratio, always.** The shape comes only from
   `aspectRatio` (default square `1:1`), never from the prompt. Phone wallpaper
-  or story = `9:16`, tablet portrait = `3:4`, desktop = `16:9`; "widescreen"
+  or lock screen = `9:19.5`, story = `9:16`, tablet portrait = `3:4`, desktop = `16:9`; "widescreen"
   alone means landscape. Full table:
   [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio).
 - **Engines per channel.** `generate_image` and `generate_video` run the Gen8
@@ -61,10 +61,10 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
   open to the account and the clip lengths in exact seconds (1, 5, 8, 10, 12,
   15, 17, 20, opened by tier). Video opens at Explorer. See
   [Generating](Generating#tiers).
-- **`next` is kept for the next engine.** Until 2026-11-17 it serves the same
-  engine as the default channel; after that it answers
-  `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE`, uncharged, until an
-  engine opens it. Leave `videoModel` / `imageModel` unset.
+- **`next` is kept for the next engine.** The next channel closed on
+  2026-11-11: it answers `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE`,
+  uncharged, until an engine opens it. Leave `videoModel` / `imageModel`
+  unset.
 - **npm [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server).**
   Runs locally over **stdio** via `npx` — nothing to install permanently.
   Node 18+.

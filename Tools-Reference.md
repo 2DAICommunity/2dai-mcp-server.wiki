@@ -87,7 +87,7 @@ legible text, long literal prompts, priced on render time.
 - **Args:** `prompt` (required, ≤ the account's `promptMaxChars`) · `imageModel` (leave unset; `next` is kept
   for the next engine — see [Channels](Generating#channels-and-engines)) · `refCreationIds` (up to 6; strict —
   `TOO_MANY_REFS` uncharged; each adds a surcharge) · `aspectRatio` (`1:1` default,
-  `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3` — phone wallpaper / story = `9:16`, tablet portrait = `3:4`,
+  `16:9`, `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3` — phone wallpaper / lock screen = `9:19.5`, story = `9:16`, tablet portrait = `3:4`,
   desktop = `16:9`; "widescreen" alone is landscape; see
   [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio)) · `quality` / `style` (preset
   id or `"auto"`) · `negativePrompt` (optional — applied at every preset) · `allowNSFW` · `enhance` · `wait`.
@@ -203,7 +203,7 @@ rejected, never priced at a default.
 
 - **Args:** `inputCreationId` (required) · `dimension` (required:
   `standard` 4:3, `photo` 3:2, `widescreen` 16:9, `ultrawide` 21:9 — landscape monitor formats only; a phone
-  wallpaper is a `9:16` `generate_image`, not a wallpaper job) · `refCreationIds` (up to 3
+  wallpaper is a `9:19.5` `generate_image`, not a wallpaper job) · `refCreationIds` (up to 3
   extra refs to steer the new areas) · `prompt` (optional guidance) ·
   `allowNSFW` · `wait`.
 - **Returns:** generation summary + preview.

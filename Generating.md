@@ -17,7 +17,7 @@ go to disk via `download_creation`.
 That's `generate_image`. Style and quality default to `"auto"` — the server
 picks sensible presets for your tier — and the agent can pass a
 `negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
-`16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier, 1,500 to 20,000
+`16:9`, `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier, 1,500 to 20,000
 characters (`get_account` → `promptMaxChars`).
 
 **Which quality?** The ids are the same for every tool — `fast`, `normal`,
@@ -37,7 +37,8 @@ place the picture is going to, picked from this table:
 
 | Where the picture goes | `aspectRatio` | Name in the 2DAI studio | Size at `max` |
 |---|---|---|---|
-| **Phone wallpaper** (iPhone, Android), story, Reels, TikTok, Shorts | **`9:16`** | Portrait Widescreen | 1072 × 1872 |
+| **Phone wallpaper or lock screen** (iPhone, Galaxy, Android), filling the screen | **`9:19.5`** | Phone Full Screen | 960 × 2080 |
+| Story, Reels, TikTok, Shorts, vertical video cover | `9:16` | Portrait Widescreen | 1072 × 1872 |
 | Tablet in portrait (iPad), Instagram portrait post, poster | `3:4` | Portrait Standard | 1248 × 1600 |
 | Book cover, character sheet, print in portrait | `2:3` | Portrait Photo | — |
 | Avatar, profile picture, square feed post | `1:1` | Square | — |
@@ -48,8 +49,10 @@ place the picture is going to, picked from this table:
 Read the request the way a person would:
 
 - **"widescreen" on its own means landscape `16:9`.** A phone held upright is
-  the opposite: an "iPhone wallpaper", a "phone widescreen" or a "vertical"
-  picture is **`9:16`** (the studio calls it *Portrait Widescreen*).
+  the opposite: an "iPhone wallpaper" or a "lock screen" is **`9:19.5`** (the
+  studio calls it *Phone Full Screen*: it fills iPhones since the X and Galaxy S
+  phones edge to edge, where a `9:16` picture loses about 18 % of its width); a
+  story, a Reels or a "vertical" video cover is **`9:16`** (*Portrait Widescreen*).
 - **`4:3` and `3:2` are landscape** (wider than tall); `3:4` and `2:3` are
   their portrait twins. Never use `4:3` for a phone.
 - One device, one ratio: when the user asks for a set (iPhone + iPad +
@@ -61,7 +64,7 @@ Read the request the way a person would:
 The `generate_wallpaper` dimensions (`standard` 4:3, `photo` 3:2,
 `widescreen` 16:9, `ultrawide` 21:9) are **landscape desktop formats only**:
 they extend an existing creation sideways for a monitor. For a phone
-wallpaper, generate the picture directly in `9:16` with `generate_image`.
+wallpaper, generate the picture directly in `9:19.5` with `generate_image`.
 
 ### Up to 6 references, legible text
 
@@ -83,10 +86,9 @@ and `imageEngine: "gen8"`.
 `get_account` names the engine behind each channel and what it takes
 (`platform.engines`); today the default channels of `generate_image` and
 `generate_video` run the Gen8 engines (Gen8.1). `next` (`imageModel` /
-`videoModel`) is kept for the next engine: until 2026-11-17 it serves the same
-engine as the default channel; after that it answers `IMAGE_MODEL_UNAVAILABLE` /
-`VIDEO_MODEL_UNAVAILABLE`, uncharged, until an engine opens it. Leave both
-parameters unset.
+`videoModel`) is kept for the next engine: the next channel closed on
+2026-11-11 and answers `IMAGE_MODEL_UNAVAILABLE` / `VIDEO_MODEL_UNAVAILABLE`,
+uncharged, until an engine opens it. Leave both parameters unset.
 
 ### Tiers
 
@@ -247,7 +249,7 @@ engine — the original content is preserved and the surroundings painted outwar
 Dimensions: `standard` (4:3), `photo` (3:2), `widescreen` (16:9),
 `ultrawide` (21:9) — all landscape, for monitors; the dimension drives the
 price, and quality is fixed at Ultra. A phone wallpaper is not a
-`generate_wallpaper` job: generate it in `9:16` (see
+`generate_wallpaper` job: generate it in `9:19.5` (see
 [Choosing the aspect ratio](#choosing-the-aspect-ratio)). An optional prompt and up
 to 3 extra refs steer the newly painted areas.
 

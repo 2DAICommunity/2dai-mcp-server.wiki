@@ -16,10 +16,10 @@
 > and an optional audio reference. `generate_wallpaper` keeps its own engine.
 
 > **The `next` channels** (`videoModel: "next"`, `imageModel: "next"`) are
-> kept for the next engine. Until 2026-11-17 they serve the same engine as the
-> default channel; after that they answer `VIDEO_MODEL_UNAVAILABLE` /
-> `IMAGE_MODEL_UNAVAILABLE`, uncharged, until an engine opens them
-> (`get_account` → `modelChannels`). Leave both parameters unset.
+> kept for the next engine. They closed on 2026-11-11: they answer
+> `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE`, uncharged, until an
+> engine opens them (`get_account` → `modelChannels`). Leave both parameters
+> unset.
 
 ## What that means in practice
 
@@ -52,7 +52,7 @@ Every `get_account` response carries a `platform` block, built from what the ser
 }
 ```
 
-Until 2026-11-17 the `next` lines read "same engine as the default channel, until the next channel closes".
+The `next` lines read "closed — kept for the next engine" since the next channel closed on 2026-11-11.
 Generation replies add `aiModel` (`"gen8.1"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
 a wallpaper carries those of the wallpaper engine.
 

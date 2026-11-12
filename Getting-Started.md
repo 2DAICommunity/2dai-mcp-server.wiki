@@ -167,8 +167,8 @@ Powered by 2DAI's own Gen8.1 models on the 2DAI Private Cloud.
 ```
 
 The engine names, preset and length lines are the account's real access, read from the server: an agent picks
-from them instead of discovering locks by submitting. Until 2026-11-17 the two "next" lines read "serves the same
-engine (Gen8.1) as the default channel until it closes: omit …". A key with a policy adds one line with its
+from them instead of discovering locks by submitting. The next channel closed on 2026-11-11, so the two "next" lines
+read "is closed (kept for the next engine)". A key with a policy adds one line with its
 ceilings (quality, video quality, clip length). Locked entries are listed too, so
 the agent can tell the user which tier opens them (Dashboard → Tiers). The package also ships a skill
 for agents — `skills/2dai/SKILL.md` in `node_modules/2dai-mcp-server/` —
