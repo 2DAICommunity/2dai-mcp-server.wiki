@@ -394,16 +394,19 @@ Folder CRUD plus sidebar organisation — one tool, ten actions.
 
 ### `organise_creation`
 
-Move, trash, restore, delete or like creations.
+Move, like, trash or restore creations (all reversible), or delete one for
+good. Every action can be undone except `delete`.
 
 - **Args:** `action` (required) + one of:
   - `move` — `creationId` + `folderId` (`"root"` detaches to the drive root)
-  - `trash` / `restore` — `creationId`; trash is always reversible
+  - `trash` / `restore` — `creationId`; trash deletes nothing: like a desktop
+    Trash, the creation waits there and `restore` brings it back (until the
+    trash retention empties it)
   - `like` / `unlike` — `creationId`; **sets** the like state, so repeats
     are harmless, and public creations can be liked too
   - `batch-trash` / `batch-restore` — `ids` (up to 100 in one call)
-  - `delete` — `creationId`; **permanent**, one creation per call by design,
-    and only works on a creation already in trash
+  - `delete` — `creationId`; the **only permanent** action, one creation per
+    call by design, and only works on a creation already in trash
 - **Returns:** confirmation per action; batches report
   processed/requested/skipped.
 - **Cost:** free · scope `manage`.
