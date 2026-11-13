@@ -84,7 +84,9 @@ and `imageEngine: "gen8"`.
 ### Channels and engines
 
 `get_account` names the engine behind each channel and what it takes
-(`platform.engines`); today the default channels of `generate_image` and
+(`platform.engines.<video|image>.<default|next>`: `summary`, `state` — `open`,
+`same` or `closed` — and, from server 2.9.0, `maxRefCreationIds`, sound,
+aspect ratio and frame rate); today the default channels of `generate_image` and
 `generate_video` run the Gen8 engines (Gen8.1). `next` (`imageModel` /
 `videoModel`) is kept for the next engine: the next channel closed on
 2026-11-11 and answers `IMAGE_MODEL_UNAVAILABLE` / `VIDEO_MODEL_UNAVAILABLE`,

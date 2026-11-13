@@ -7,8 +7,10 @@
 > network.
 
 > **The engine behind each channel** is reported by `get_account`, never
-> hard-coded in the tools: `platform.engines` says what each one takes, and
-> `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
+> hard-coded in the tools: `platform.engines` says what each one takes (a
+> `summary` sentence, and from server 2.9.0 the facts the server sends:
+> `maxRefCreationIds`, `sound`, `audioReference`, `aspectRatio`, `outputFps`,
+> `allowed`), and `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
 > family: "Gen8", label: "Gen8.1" }`). Today `generate_image` and
 > `generate_video` run **Gen8.1** on their default channel: images with up to 6
 > references kept natively, legible text and long literal prompts; video

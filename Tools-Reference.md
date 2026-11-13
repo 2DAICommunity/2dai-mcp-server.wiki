@@ -47,7 +47,10 @@ with a 403 and wastes a round-trip).
   `max`, video `high`) when the tier opens it, else the best one below it;
   video with the recommended length — and the prompt cap (`promptMaxChars`,
   1,500 to 20,000). A `platform` block names the engine behind each channel
-  and what it takes (`platform.engines`), the default label
+  and what it takes (`platform.engines`: per channel a `summary` and `state`,
+  plus the server's facts from 2.9.0 — `engine`, `label`, `allowed`,
+  `maxRefCreationIds`, `negativePrompt`, `traits`, and for video `sound`,
+  `audioReference`, `audioUses`, `aspectRatio`, `outputFps`), the default label
   (`platform.model`) and the stack sentence (`platform.about`).
 - **Cost:** free · scope `read`.
 
