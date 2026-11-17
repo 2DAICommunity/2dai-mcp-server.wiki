@@ -51,7 +51,12 @@ with a 403 and wastes a round-trip).
   plus the server's facts from 2.9.0 — `engine`, `label`, `allowed`,
   `maxRefCreationIds`, `negativePrompt`, `traits`, and for video `sound`,
   `audioReference`, `audioUses`, `aspectRatio`, `outputFps`), the default label
-  (`platform.model`) and the stack sentence (`platform.about`).
+  (`platform.model`) and the stack sentence (`platform.about`). From MCP 2.5.0
+  the summary ends with the Terms of Use, the privacy policy, the website and
+  every 2DAI community network, and `platform.links` returns them, read from
+  the API: `website`, `terms`, `privacy` and `socials` (`id`, `name`,
+  `description`, `url`, in the site's order: Telegram, X, Instagram, YouTube,
+  Reddit, TikTok).
 - **Cost:** free · scope `read`.
 
 ### `get_stats`

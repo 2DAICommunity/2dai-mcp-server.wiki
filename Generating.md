@@ -310,7 +310,9 @@ always refunded automatically.
 Adult content is governed by your **account-level settings** on 2dai.io, not
 by this server. Each generate tool takes an `allowNSFW` flag, which works
 only where the account permits it; prompts that moderation blocks come back
-as a clear tool error. Creation rows surface `nsfwFlagged` and `nsfwRate` on
+as a clear tool error, uncharged, with the reason (never the prompt), the
+category when the content is prohibited and the Terms of Use link
+([www.2dai.io/terms](https://www.2dai.io/terms)). Creation rows surface `nsfwFlagged` and `nsfwRate` on
 purpose, so hosts and agents can apply their own safeguards on top of the
 platform's — and NSFW-flagged creations can never be published to the public
 feed.

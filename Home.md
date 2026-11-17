@@ -95,3 +95,18 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **Proprietary stack on 2DAI's private cloud** — same weights the
   studio uses, not resold third-party access. See
   **[About the Models](About-the-Models)**.
+
+## Links
+
+- **Website** — [www.2dai.io](https://www.2dai.io)
+- **Terms of Use** — [www.2dai.io/terms](https://www.2dai.io/terms) · **Privacy policy** — [www.2dai.io/privacy](https://www.2dai.io/privacy)
+- **Telegram** — [t.me/Token2dAI](https://t.me/Token2dAI) · chat, the free /gen bot, support
+- **X** — [@2DAICommunity](https://x.com/2DAICommunity) · news, launches, drops
+- **Instagram** — [@2dai.io](https://www.instagram.com/2dai.io/) · art and series
+- **YouTube** — [@2DAICommunity](https://www.youtube.com/@2DAICommunity) · videos and sagas
+- **Reddit** — [r/2DAI](https://www.reddit.com/r/2DAI/)
+- **TikTok** — [@2daicommunity](https://www.tiktok.com/@2daicommunity) · short clips
+
+Agents get the same links from `get_account` (the end of its summary, and
+`platform.links`, MCP ≥ 2.5.0). A moderation refusal carries the reason and the
+Terms of Use link: see [Troubleshooting](Troubleshooting#other-messages-you-may-see).

@@ -139,7 +139,8 @@ server.
 
 | Message says… | It means |
 |---|---|
-| "Blocked by content moderation" | The prompt or upload tripped moderation beyond the account's NSFW settings — rephrase, or adjust the account policy on 2dai.io |
+| `ACCOUNT_UNAVAILABLE` | The API key is valid, but the account cannot use the API: banned, deleted, email not validated, or it has never accepted the Terms of Use ([www.2dai.io/terms](https://www.2dai.io/terms)). Sign in at [www.2dai.io](https://www.2dai.io) to finish the account setup. A newer Terms version does not cut a key that accepted an earlier one |
+| `NSFW_REJECTED` / `NSFW_REFS_BLOCKED` | The moderation pass refused the prompt, the upload or a reference — nothing was charged. The message gives the server's reason (one sentence per category, never the prompt), the category when the content is prohibited, the refused reference ids and the Terms of Use link ([www.2dai.io/terms](https://www.2dai.io/terms)). Relay the reason and the link; do not resubmit the same content. On « NSFW content is off for this request », rephrase without adult content or set `allowNSFW: true` if the account allows NSFW. Before MCP 2.5.0 it read « Blocked by content moderation » |
 | "Your tier does not include this option" | A tier-gated option (a preset or a video length above the tier, video below Explorer — see [Tiers](Generating#tiers)) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
 | `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE` | `videoModel` / `imageModel: "next"` on a closed channel (it is kept for the next engine) — nothing was charged; submit again without the parameter |
 | `INVALID_DURATION` | A clip length the channel does not render (the retired 6 / 7 s included) — nothing was charged; the message lists the lengths, pick an unlocked one from `get_account` → `videoDurations` |
