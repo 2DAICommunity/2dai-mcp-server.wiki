@@ -1,9 +1,19 @@
 # 2dai-mcp-server
 
 MCP server for [2DAI](https://2dai.io) — drive your 2DAI account from Claude,
-Cursor, Cline, Windsurf or any other MCP host. Ask your agent to generate
+Cursor, VS Code, Codex, Gemini CLI, Cline, Devin Desktop or any other MCP app. Ask your agent to generate
 images (up to 6 references, legible text) and video **with sound** (your own audio reference too) — upload references, organise your cloud drive, browse the public
-feed, and read your stats and wallet data — in plain language.
+feed, read your stats and wallet data, read and organise your TIXI chats, and run your Studio workflows — in plain
+language.
+
+**Hosted** — add `https://mcp.2dai.io` to your AI app, with your API key in an
+`Authorization: Bearer` or `x-api-key` header. Nothing to install. In Claude Code:
+
+```bash
+claude mcp add --transport http -s user 2dai https://mcp.2dai.io --header "Authorization: Bearer 2dai_sk_..."
+```
+
+**Local** — run it on your machine over stdio, with the key in its `env`:
 
 ```json
 {
@@ -17,8 +27,8 @@ feed, and read your stats and wallet data — in plain language.
 }
 ```
 
-Full host-by-host setup (Claude Desktop, Claude Code, Cursor, generic stdio)
-is in **[Getting Started](Getting-Started)**.
+The exact setup for each app (Claude, Cursor, VS Code, Codex, Gemini CLI, Cline,
+Devin Desktop, n8n and more) is in **[Getting Started](Getting-Started)**.
 
 ## What your agent can do
 
@@ -30,18 +40,23 @@ is in **[Getting Started](Getting-Started)**.
 | Folders & organising | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
 | Publishing | `publish_creation` | publish / unpublish on the public feed |
 | Wallet (read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | balance, tier legs, staking lock, history — opt-in `finance` scope |
+| TIXI chats | `list_chats`, `get_chat`, `manage_chat` | list, search, read and organise your conversations with TIXI — opt-in `chats` scope, never writes a message |
+| Studio | `list_workflows`, `get_workflow`, `manage_workflow`, `run_workflow`, `check_run`, `cancel_run`, `list_tasks`, `manage_task` | quote and run your workflows, follow runs, manage tasks — opt-in `studio` scope, never edits a workflow |
+| Chat & Studio folders | `manage_item_folders` | the folders of your chats and workflows |
 
 Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 
 ## Pages
 
-- **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your host
-- **[Tools Reference](Tools-Reference)** — all 25 tools: arguments, returns, cost
+- **[Getting Started](Getting-Started)** — mint a key, pick scopes, add the server to your app (hosted or local)
+- **[Tools Reference](Tools-Reference)** — all 37 tools: arguments, returns, cost
 - **[Generating](Generating)** — image / refs / video / similar / wallpaper flows, tiers, the wait-vs-ticket behavior, safe retries
 - **[Library & Drive](Library-and-Drive)** — listing, search, the feed, folders & groups, uploads, downloads
 - **[Stats & Wallet](Stats-and-Wallet)** — account analytics + read-only wallet data
+- **[TIXI chats](TIXI-Chats)** — read and organise your TIXI conversations (`chats` scope)
+- **[Studio](Studio)** — quote, run and schedule your workflows (`studio` scope)
 - **[About the Models](About-the-Models)** — the engine per channel (`get_account` → `platform.engines`), the `next` channels, 2DAI❤️ART, private cloud
-- **[Troubleshooting](Troubleshooting)** — key/scope errors, host setup issues, timeouts, credit errors
+- **[Troubleshooting](Troubleshooting)** — key/scope errors, hosted and local setup issues, timeouts, credit errors
 
 ## Key facts
 
@@ -65,21 +80,25 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
   2026-11-11: it answers `VIDEO_MODEL_UNAVAILABLE` / `IMAGE_MODEL_UNAVAILABLE`,
   uncharged, until an engine opens it. Leave `videoModel` / `imageModel`
   unset.
-- **npm [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server).**
-  Runs locally over **stdio** via `npx` — nothing to install permanently.
-  Node 18+.
+- **Hosted or local.** `https://mcp.2dai.io` needs nothing installed
+  (`/mcp` and the old `:800/mcp` address keep working). The npm package
+  [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server) runs
+  locally over **stdio** via `npx` — nothing to install permanently, Node 18+.
 - **One API key.** Created at **2dai.io → Dashboard → Integrations → API
-  keys**, passed as the `TWODAI_API_KEY` environment variable — never as a
-  tool argument.
-- **25 tools, least privilege.** Keys are scoped (`read`, `generate`,
-  `manage`, `publish`, opt-in `finance`); a tool your key doesn't cover
-  returns an actionable error, not a crash.
-- **Generation spends real credit.** Everything else — listing, stats,
-  downloads, organising, wallet reads — is free. The server tells agents to
+  keys**. Hosted, your app sends it in a header (`Authorization: Bearer` or
+  `x-api-key`); locally, it is the `TWODAI_API_KEY` environment variable.
+  Never a tool argument.
+- **37 tools, least privilege.** Keys are scoped (`read`, `generate`,
+  `manage`, `publish`, and the opt-in areas `finance`, `chats`, `studio`); a
+  tool your key doesn't cover returns an actionable error, not a crash.
+- **Generation and Studio runs spend real credit.** Everything else —
+  listing, stats, downloads, organising, wallet and chat reads, quotes — is
+  free. A Studio run needs a quote first and a `maxCostUsd`. The server tells agents to
   check `get_account` before proposing work.
 - **The model can see what it made.** Finished images come back as inline
   downscaled previews, so the agent can look at the result and iterate;
-  full-resolution bytes only ever go to disk.
+  full-resolution bytes go to disk (local server) or come through
+  `downloadUrl` (hosted).
 - **Recommended presets.** Images: `max` (best balance of detail and price),
   `ultimate` for the highest resolution. Video: `high` at 5 seconds.
   `get_account` → `recommendation` gives the best pick open to your tier.

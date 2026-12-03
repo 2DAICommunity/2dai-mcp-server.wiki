@@ -6,6 +6,8 @@
 - [Generating](Generating)
 - [Library & Drive](Library-and-Drive)
 - [Stats & Wallet](Stats-and-Wallet)
+- [TIXI chats](TIXI-Chats)
+- [Studio](Studio)
 - [About the Models](About-the-Models)
 - [Troubleshooting](Troubleshooting)
 

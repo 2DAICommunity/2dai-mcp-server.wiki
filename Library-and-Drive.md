@@ -1,7 +1,7 @@
 # Library & Drive
 
 The read side (`list_creations`, `browse_feed`, `download_creation`) needs
-only the `read` scope; `upload_image` rides with `generate`; organising
+only the `read` scope; `upload_image` and `upload_audio` ride with `generate`; organising
 (`organise_creation`, `manage_folder`) needs `manage`. None of these tools
 spends credit.
 
@@ -149,14 +149,15 @@ Two behaviors, one tool:
   window. Videos have no inline form — pass `savePath` for those.
 - **On the hosted server (`mcp.2dai.io`)** — there is no disk of yours to
   write to, so `savePath` is refused and the reply carries `downloadUrl`: the
-  full-resolution file on the API, to GET with the same `Authorization:
-  Bearer` header you send to the server (public creations need none).
+  full-resolution file on the API, to GET with `Authorization: Bearer <your
+  key>` — even if your app sends the key to the server as `x-api-key` (public
+  creations need none).
 
 Accepts a `creationId` (preferred) or a raw `cdnId`.
 
 ## The file sandbox
 
-`upload_image` reads and `download_creation` writes are confined to the MCP
+`upload_image` / `upload_audio` reads and `download_creation` writes are confined to the MCP
 server's **working directory** — typically your project folder. Anything
 outside it (including through symlinks, which are resolved before the check)
 is refused with a clear error. This is deliberate: an agent following a

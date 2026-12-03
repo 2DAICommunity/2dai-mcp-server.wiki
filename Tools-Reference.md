@@ -1,13 +1,13 @@
 # Tools Reference
 
-All 25 tools, grouped the way agents use them. Every tool returns a
+All 37 tools, grouped the way agents use them. Every tool returns a
 human-readable summary line **plus** a structured JSON block, so both the
 model and any scripted consumer get what they need. Errors come back as tool
 errors with an actionable one-liner — never a crashed server.
 
-**Cost at a glance:** only the six `generate_*` submission tools spend
-credit. Everything else — every read, upload, download, organise, publish and
-wallet tool — is free.
+**Cost at a glance:** the six `generate_*` submission tools, `run_workflow` (a run, not a quote) and the tasks
+`manage_task` creates or turns on spend credit. Everything else — every read, upload, download, organise, publish,
+wallet and chat tool — is free.
 
 | Group | Tools | Scope |
 |---|---|---|
@@ -17,6 +17,9 @@ wallet tool — is free.
 | [Folders & organising](#folders--organising) | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | `manage` (listing: `read`) |
 | [Publishing](#publishing) | `publish_creation` | `publish` |
 | [Wallet (read-only)](#wallet-read-only) | `get_wallet_status`, `get_lock`, `get_wallet_history`, `get_token_price` | `finance` (price: `read`) |
+| [TIXI chats](#tixi-chats) | `list_chats`, `get_chat`, `manage_chat` | `chats` + `read` / `manage` |
+| [Studio](#studio) | `list_workflows`, `get_workflow`, `manage_workflow`, `run_workflow`, `check_run`, `cancel_run`, `list_tasks`, `manage_task` | `studio` + `read` / `manage` / `generate` |
+| [Chat and Studio folders](#chat-and-studio-folders) | `manage_item_folders` | `chats` or `studio` + `read` / `manage` |
 
 ---
 
@@ -56,7 +59,8 @@ with a 403 and wastes a round-trip).
   every 2DAI community network, and `platform.links` returns them, read from
   the API: `website`, `terms`, `privacy` and `socials` (`id`, `name`,
   `description`, `url`, in the site's order: Telegram, X, Instagram, YouTube,
-  Reddit, TikTok).
+  Reddit, TikTok). From MCP 2.6.0, a key with the `studio` scope also gets a
+  Studio line and `studio` (open or not, workflows, tasks, live runs, limits).
 - **Cost:** free · scope `read`.
 
 ### `get_stats`
@@ -227,7 +231,7 @@ outlived its wait budget. Reports progress, and returns the finished creation
 (with preview) once it lands. Stored `queueId`s keep answering indefinitely —
 settled jobs are archived, not deleted.
 
-- **Args:** `queueId` (required).
+- **Args:** `queueId` **or** `queueIds` (up to 25) — one of the two.
 - **Returns:** the same generation summary as the submit tools.
 - **Cost:** free · scope `read`.
 
@@ -290,7 +294,9 @@ NSFW-flagged rows are excluded unless `includeNsfw` is set.
 
 Upload a local image (or base64 bytes) to the cloud drive so it can be used
 as a reference ("use THIS image"). Goes through the platform's moderation
-pass. Max 10 MB; jpeg/png/webp. Paths are confined to the working directory
+pass. 10 MB on the free tiers, up to 100 MB at Founder (a 413 carries the
+account's max); jpeg / png / webp / gif, or an mp4 / m4v clip for accounts
+allowed to upload video. Paths are confined to the working directory
 unless `TWODAI_FILE_ACCESS=any`; the hosted server has no filesystem — send
 `base64` there.
 
@@ -330,8 +336,9 @@ never go through the context window.
 
 **Hosted server (`mcp.2dai.io`)** — no filesystem: `savePath` is refused, and
 the reply carries `downloadUrl`, the full-resolution file on the API. GET it
-with the same `Authorization: Bearer` header you send to the server (public
-creations need none). Videos have no preview: use the URL.
+with `Authorization: Bearer <your key>`, even if your app sends the key to the
+server as `x-api-key` (public creations need none). Videos have no preview:
+use the URL.
 
 - **Args:** `creationId` (preferred) **or** `cdnId` · `savePath` (confined
   to the working directory unless `TWODAI_FILE_ACCESS=any`; not on the hosted
@@ -477,3 +484,127 @@ The cached $2DAI/USD quote with its staleness. Never triggers a live
 refresh — treat it as indicative. Needs only `read`, not `finance`.
 
 - **Args:** none. · **Cost:** free · scope `read`.
+
+---
+
+## TIXI chats
+
+Opt-in scope `chats` (with `read` / `manage`). Read and organise only — no tool writes a message, creates a chat or
+changes its mode. Guide: [TIXI chats](TIXI-Chats).
+
+### `list_chats`
+
+Page through your TIXI chats, newest activity first. NSFW chats are listed with `nsfw: true`.
+
+- **Args:** `search` (title + summary, ≤ 64) · `chatFolderId` (or `"none"`) · `favorite` · `mode` (`free`, `image`,
+  `video`) · `excludeNsfw` · `trashed` · `sort` (`last-message` default, `updated`, `created`, `az`, `trashed-at`) ·
+  `limit` (1–100, default 20) · `page` (from 1).
+- **Returns:** rows (`chatId`, `title`, `summary`, `mode`, `favorite`, `nsfw`, `chatFolderId`, `messageCount`,
+  `lastMessageAt`, `busy`…), `total`, `hasMore`, `counts`.
+- **Cost:** free · scope `chats` + `read`.
+
+### `get_chat`
+
+One chat: a page of messages (oldest first within the page), its references and draft. Prompt cards list the
+`creationIds` they made; no image is sent. Reading writes nothing.
+
+- **Args:** `chatId` (required) · `before` or `from` (message index) · `limit` (1–100, default 20) · `maxChars`
+  (default 1000, `0` = full).
+- **Returns:** `chat` (with `references`, `draft`), `messages`, `hasMore`, `nextBefore`, `nextFrom`.
+- **Cost:** free · scope `chats` + `read`.
+
+### `manage_chat`
+
+- **Args:** `action` (`rename`, `favorite`, `unfavorite`, `move`, `trash`, `restore`, `delete`) · `chatId` · `title`
+  (rename, ≤ 80) · `chatFolderId` (move; `"none"` takes it out).
+- `delete` is permanent and only works on a chat in the trash, one per call. `trash` is refused while TIXI is
+  replying (`TURN_IN_PROGRESS`).
+- **Cost:** free · scope `chats` + `manage`.
+
+---
+
+## Studio
+
+Opt-in scope `studio` (with `read` / `manage` / `generate`). No tool creates, duplicates or edits a workflow graph.
+Guide: [Studio](Studio).
+
+### `list_workflows`
+
+- **Args:** `search` (title) · `workflowFolderId` (or `"none"`) · `favorite` · `sort` (`az` default, `edited`,
+  `last-run`) · `trashed` · `limit` (1–100, default 25) · `page`.
+- **Returns:** rows (`workflowId`, `title`, `locked`, `boxes`, `lastRunStatus`, `live`, `task`…), `total`,
+  `hasMore`, `counts`, `limits`.
+- **Cost:** free · scope `studio` + `read`.
+
+### `get_workflow`
+
+A readable summary, never the raw graph.
+
+- **Args:** `workflowId`.
+- **Returns:** `workflow` (with `revision`, `viewUrl`), `boxes`, `inputs` (the input boxes a run may change, each
+  setting with `key`, `type`, `value`, `options`), `issues` (e.g. `FOLDER_GONE`), `task`, `activeRunId`,
+  `recentRuns`.
+- **Cost:** free · scope `studio` + `read`.
+
+### `manage_workflow`
+
+- **Args:** `action` (`rename`, `favorite`, `unfavorite`, `lock`, `unlock`, `move`, `trash`, `restore`, `delete`) ·
+  `workflowId` · `title` (rename) · `workflowFolderId` (move; `"none"`).
+- `trash` stops a live run after its current step and pauses the task; `delete` is permanent, from the trash only,
+  one per call, with its task.
+- **Cost:** free · scope `studio` + `manage`.
+
+### `run_workflow`
+
+Quote, run or resume a workflow as saved.
+
+- **Args:** `workflowId` · `quoteOnly` · `maxCostUsd` (**required** to run or resume) · `inputs`
+  (`[{ boxId, key, value }]`, this run only) · `forceAll` or `forceBoxIds` · `revision` · `resumeRunId` · `wait`
+  (default true).
+- **Returns:** a quote (`totalUsd`, `minUsd`, `upTo`, steps, `errors`, `warnings`, credit and key headroom), or a run
+  (`runId`, `status`, steps with `creationIds`, `outputs`, `netCostUsd`, `viewUrl`). The tool waits about 45 s, then
+  returns the run still going: follow it with `check_run`.
+- **Cost:** the quote is free (`studio` + `read`); a run **spends credit** through this key (`studio` + `generate`).
+  `inputs` also need `studio` + `read` (the workflow's input boxes are read to type the values).
+
+### `check_run`
+
+- **Args:** `runId` — or, to list: `workflowId` · `activeOnly` · `limit` (1–50, default 10) · `before` (ISO date).
+- **Returns:** one run with steps and outputs, or the run rows.
+- **Cost:** free · scope `studio` + `read`.
+
+### `cancel_run`
+
+Stops a live run after its current step; queued steps are refunded.
+
+- **Args:** `runId`. · **Cost:** free (refunds) · scope `studio` + `generate`.
+
+### `list_tasks`
+
+- **Args:** `workflowId` (optional).
+- **Returns:** tasks (`trigger`, `enabled`, `dailySpendCapUsd`, `spentTodayUsd`, `nextRunAt`, `pausedReason`,
+  `lastSkip`, `lastRun`…) and `limits`.
+- **Cost:** free · scope `studio` + `read`.
+
+### `manage_task`
+
+- **Args:** `action` (`create`, `update`, `turn-on`, `turn-off`, `delete`) · `taskId` · `workflowId` (create) ·
+  `title` · `triggerKind` (`interval`, `daily`, `folder-new-file`) with `everyMinutes`, or `time` + `timeZone`, or
+  `folderId` · `inputBoxId` (`"none"` clears) · `inputs` / `clearInputs` · `dailySpendCapUsd` · `enabled` (create
+  only; default on).
+- A task fires on its own schedule within its daily cap, in the account's name, not within the key's cap.
+- **Cost:** the task **spends credit** when it runs · scope `studio` + `generate` (create, turn on, trigger, inputs,
+  input box, cap) or `studio` + `manage` (turn off, rename, delete). `inputs` also need `studio` + `read`.
+
+---
+
+## Chat and Studio folders
+
+### `manage_item_folders`
+
+- **Args:** `kind` (`chats` or `studio`) · `action` (`list`, `create`, `update`, `reorder`, `delete`) ·
+  `chatFolderId` / `workflowFolderId` · `title` (≤ 40) · `color` (`violet`, `indigo`, `blue`, `sky`, `teal`,
+  `green`, `amber`, `orange`, `pink`, `red`) · `sortIndex` · `chatFolderIds` / `workflowFolderIds` (reorder) ·
+  `items` (`keep` default, or `trash`; delete).
+- These folders organise chats and workflows; they are not Cloud collections.
+- **Cost:** free · scope `chats` or `studio`, with `read` (list) or `manage` (the rest).

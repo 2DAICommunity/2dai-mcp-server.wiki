@@ -88,6 +88,9 @@ deliberate rules:
   the underlying API-key surface. Money mutations live in the dashboard,
   behind its own confirmations. A leaked `finance` key can *see* your
   numbers; there is no call it could make to move funds.
+- **Personal keys only.** Bot, community and partner keys (keys with a
+  policy) are refused on the three wallet tools with `KEY_POLICY_FORBIDDEN`,
+  even with `finance`.
 
 Two reads sit deliberately outside the scope: `get_token_price` (above) and
 the tier catalogue the wallet tools use for pretty tier names — neither
@@ -99,8 +102,9 @@ Nothing crashes. A wallet tool on a key without `finance` returns a plain,
 actionable error the agent can relay:
 
 > Wallet data needs the opt-in "finance" scope, which this API key does not
-> carry. Enable it on the key (or create a finance-scoped key) at 2dai.io →
-> Dashboard → Integrations → API keys, then retry.
+> carry. Scopes are fixed when a key is minted: mint a key with the "finance"
+> scope at 2dai.io → Dashboard → Integrations → API keys, put it in your MCP
+> app, then retry.
 
 If you never intend an agent to read wallet data, simply never grant the
-scope — the other 20 tools are unaffected.
+scope — the other 34 tools are unaffected.

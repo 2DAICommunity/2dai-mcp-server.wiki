@@ -7,8 +7,9 @@ per-key spend cap (set at mint time) and asking for one image before asking
 for ten.
 
 Finished images come back with an **inline downscaled preview**, so your
-agent can look at what it made and iterate — full-resolution bytes only ever
-go to disk via `download_creation`.
+agent can look at what it made and iterate — full-resolution bytes go to disk
+via `download_creation` on the local server, or come through its
+`downloadUrl` on the hosted server.
 
 ## Text to image
 
@@ -169,15 +170,16 @@ the clip (each adds 5 % of the price) — with an optional `aspectRatio`
 **Explorer**. A clip renders for minutes, so the tool usually hands back a
 ticket rather than the finished clip — see the wait behavior below; never
 submit again to retry. The preview attached on completion is a still frame;
-the mp4 itself goes to disk via `download_creation`.
+the mp4 itself comes through `download_creation` (to disk locally, as
+`downloadUrl` on the hosted server).
 
 **Lengths** are exact seconds: one of `get_account` → `videoDurations` (1, 5,
 8, 10, 12, 15, 17 or 20, opened by tier — see [Tiers](#tiers); default 5). Any
 other length — the retired 6 / 7 s included — is refused with
 `INVALID_DURATION`, uncharged, and the reply lists the lengths the channel
 renders. Clips come out at 24 fps at the length asked; `durationSeconds` on the
-reply is measured on the file, up to about 0.25 s longer (a 1 s clip runs about
-1.6 s and carries almost no sound).
+reply is measured on the file, a fraction of a second longer (a 1 s clip about
+1.6 s, with almost no sound).
 
 **Presets.** The recommended shot is **`high`** at 5 seconds; `ultimate` is the
 highest resolution with the longest wait. `get_account` → `recommendation.video`

@@ -2,9 +2,25 @@
 
 Tool failures never crash the server — every error comes back to the agent
 as a one-line, actionable message. This page covers the ones people actually
-hit, plus the host-setup issues that happen *before* any tool can run.
+hit, plus the setup issues that happen *before* any tool can run — on the
+hosted server and on the local one.
 
-## The server doesn't appear in my host
+## Hosted server (`mcp.2dai.io`): the app doesn't connect
+
+| What you see | What to do |
+|---|---|
+| 401 `unauthorized` | The request carried no key. Send it as `Authorization: Bearer 2dai_sk_...` or `x-api-key: 2dai_sk_...` — check the header name and that the value is the full key |
+| Claude Desktop says some `mcpServers` entries were skipped | Claude Desktop does not read `url` entries in `claude_desktop_config.json`. Use the `mcp-remote` bridge or the local server ([Getting Started](Getting-Started#claude-desktop--bridge)) |
+| Cline: « MCP settings schema error », no servers loaded | The entry's `type` must be `"streamableHttp"` (not `"streamable-http"`) |
+| The app talks about SSE or OAuth | The key is missing or wrong, or a field is wrong. On a 401 some apps fall back to SSE or start an OAuth sign-in, which this server does not offer. Check the key and the header; in Gemini CLI and Android Studio use `httpUrl` (`url` means SSE); in Cline and AnythingLLM set `type`; in OpenCode set `"oauth": false`, in Factory Droid pass `--no-oauth` |
+| A Claude connector has no « Request headers » section | That section is in beta for some organizations; without it the connector cannot send your key. Use Claude Desktop (bridge or local) or Claude Code |
+| Claude refuses `https://mcp.2dai.io:800/mcp` | Claude connectors need an address without a port: use `https://mcp.2dai.io` |
+| The address shows a JSON card in the browser | Normal: the address is for AI apps, and the card says how to connect |
+
+The key itself is checked by the API: a mistyped or revoked key gets
+[« The API key was rejected »](#the-api-key-was-rejected-invalid_api_key).
+
+## The local server doesn't appear in my app
 
 Work through these in order:
 
@@ -28,7 +44,7 @@ Work through these in order:
 5. **Restart the host.** Claude Desktop and most others only read MCP config
    at startup.
 
-## The server starts, then immediately exits
+## The local server starts, then immediately exits
 
 That's a config error, printed to stderr — almost always:
 
@@ -39,7 +55,7 @@ MCP client config.
 ```
 
 Put the key in the server's `env` block (see
-[Getting Started](Getting-Started#2-add-the-server-to-your-host)). The key is
+[Getting Started](Getting-Started#local--npx)). The key is
 read from the environment only — it can't be supplied as a tool argument.
 
 ## Never let anything print to stdout
@@ -54,12 +70,13 @@ you must wrap it, make the wrapper stdout-silent.
 
 ## "The API key was rejected" (`INVALID_API_KEY`)
 
-The key in `TWODAI_API_KEY` is mistyped, truncated, or was revoked
-(revocation is instant, and it hits read-only calls like `get_account`
-too). Check for copy/paste damage first — the key is the full
-`2dai_sk_…` string, shown once at creation. If in doubt, mint a fresh key at
-**2dai.io → Dashboard → Integrations → API keys** and swap it into the
-config, then restart the host.
+The key your app sends — the `Authorization: Bearer` or `x-api-key` header
+on the hosted server, `TWODAI_API_KEY` for the local server — is mistyped,
+truncated, or was revoked (revocation is instant, and it hits read-only calls
+like `get_account` too). Check for copy/paste damage first — the key is the
+full `2dai_sk_…` string, shown once at creation. If in doubt, mint a fresh key
+at **2dai.io → Dashboard → Integrations → API keys** and swap it into the
+config, then restart the app.
 
 ## "This API key lacks the scope…" (`MISSING_SCOPE`)
 
@@ -74,9 +91,14 @@ keys**. The error names the missing scope:
   pre-selected**; existing keys don't gain it retroactively, so mint a
   finance-scoped key if you want wallet reads. See
   [Stats & Wallet](Stats-and-Wallet#the-finance-scope).
+- `chats` / `studio` — the TIXI chat tools / the Studio tools. Opt-in like
+  `finance`, and they work with a verb (`read`, `manage`, `generate` for
+  Studio runs and tasks): the message names what the key lacks. Mint a new key
+  with them. See [TIXI chats](TIXI-Chats) and [Studio](Studio).
 
-Keys are create/revoke only — to change scopes, mint a new key, update the
-config, revoke the old one.
+Scopes are fixed when a key is minted; only its label and spend cap can be
+edited. To change scopes, mint a new key, update the config, revoke the old
+one.
 
 ## "Out of credit" (`INSUFFICIENT_CREDIT`)
 
@@ -121,7 +143,7 @@ minutes, and never treat it as a zero price.
 
 ## "Refusing to read/write outside the working directory"
 
-`upload_image` and `download_creation` paths are sandboxed to the server's
+`upload_image`, `upload_audio` and `download_creation` paths are sandboxed to the server's
 working directory — symlinks included. Either keep files inside the project,
 or start the server with `TWODAI_FILE_ACCESS=any` in its `env` block if you
 accept agents touching arbitrary paths. See
@@ -132,13 +154,19 @@ accept agents touching arbitrary paths. See
 You are on `mcp.2dai.io` (or a server started with `TWODAI_FILE_ACCESS=none`):
 its disk is not yours. Upload with `base64` instead of `path`; download by
 calling `download_creation` without `savePath` and fetching the `downloadUrl`
-it returns, with the same `Authorization: Bearer` header you send to the
-server.
+it returns, with `Authorization: Bearer <your key>` — even if your app sends
+the key to the server as `x-api-key`.
 
 ## Other messages you may see
 
 | Message says… | It means |
 |---|---|
+| `KEY_POLICY_FORBIDDEN` | A bot, community or partner key (a key with a policy) reached TIXI chats, Studio or the wallet tools — use a personal key |
+| `RUN_IN_PROGRESS` | The workflow already has a live run: the message gives its `runId`, follow it with `check_run`. Nothing was charged |
+| `COST_ABOVE_MAX` | The run's quote is above `maxCostUsd` — nothing was charged; ask the user before raising it |
+| `FOLDER_GONE` | A Studio box files into a deleted collection (or a task watches one) — nothing was charged; the user picks another collection in the Studio editor |
+| `TURN_IN_PROGRESS` | TIXI is writing a reply in that chat — trash or delete it once the reply is done |
+| `STUDIO_PAUSED` | Studio is paused for a while — nothing was charged; try again later |
 | `ACCOUNT_UNAVAILABLE` | The API key is valid, but the account cannot use the API: banned, deleted, email not validated, or it has never accepted the Terms of Use ([www.2dai.io/terms](https://www.2dai.io/terms)). Sign in at [www.2dai.io](https://www.2dai.io) to finish the account setup. A newer Terms version does not cut a key that accepted an earlier one |
 | `NSFW_REJECTED` / `NSFW_REFS_BLOCKED` | The moderation pass refused the prompt, the upload or a reference — nothing was charged. The message gives the server's reason (one sentence per category, never the prompt), the category when the content is prohibited, the refused reference ids and the Terms of Use link ([www.2dai.io/terms](https://www.2dai.io/terms)). Relay the reason and the link; do not resubmit the same content. On « NSFW content is off for this request », rephrase without adult content or set `allowNSFW: true` if the account allows NSFW. Before MCP 2.5.0 it read « Blocked by content moderation » |
 | "Your tier does not include this option" | A tier-gated option (a preset or a video length above the tier, video below Explorer — see [Tiers](Generating#tiers)) — the message names the tier that opens it; nothing was charged — see Dashboard → Tiers |
@@ -151,7 +179,7 @@ server.
 | "Too many generations already running" | The account's parallel-queue cap — wait for one to land or poll with `check_generation` |
 | "Rate limited" | Sustained call pressure — space the calls out a few seconds |
 | Similar-generation refused | Raw uploads and wallpaper outputs can't be re-derived by `generate_similar`, by design — generate them fresh instead |
-| "Permanent delete only works on a trashed creation" | Deletion is two-step by design: `trash` first, then `delete` |
+| `NOT_IN_TRASH` | Deletion is two-step by design, for creations, chats and workflows: `trash` first, then `delete` |
 | "That image is already in the target folder" | Duplicate-upload guard: same pixels, same folder |
 
 Still stuck? Check the underlying client's wiki —

@@ -7,10 +7,11 @@
 > network.
 
 > **The engine behind each channel** is reported by `get_account`, never
-> hard-coded in the tools: `platform.engines` says what each one takes (a
-> `summary` sentence, and from server 2.9.0 the facts the server sends:
+> hard-coded in the tools: `platform.engines` says what each one takes (per
+> channel an object with a `summary` sentence, a `state` — `open`, `same` or
+> `closed` — and, from server 2.9.0, the facts the server sends:
 > `maxRefCreationIds`, `sound`, `audioReference`, `aspectRatio`, `outputFps`,
-> `allowed`), and `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
+> `allowed`…), and `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
 > family: "Gen8", label: "Gen8.1" }`). Today `generate_image` and
 > `generate_video` run **Gen8.1** on their default channel: images with up to 6
 > references kept natively, legible text and long literal prompts; video
@@ -45,16 +46,50 @@ Every `get_account` response carries a `platform` block, built from what the ser
   "platform": {
     "model": "Gen8.1",
     "engines": {
-      "video": { "default": "Gen8.1 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference", "next": "closed — kept for the next engine" },
-      "image": { "default": "Gen8.1 — up to 6 refCreationIds read natively, legible text in the picture, long literal prompts, negativePrompt applied at every preset", "next": "closed — kept for the next engine" }
+      "video": {
+        "default": {
+          "summary": "Gen8.1 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference",
+          "state": "open",
+          "engine": "gen8",
+          "label": "Gen8.1",
+          "displayName": "Gen8.1 video",
+          "allowed": true,
+          "maxRefCreationIds": 6,
+          "negativePrompt": true,
+          "sound": true,
+          "audioReference": true,
+          "audioUses": ["music", "voice"],
+          "aspectRatio": true,
+          "outputFps": 24,
+          "defaultDuration": 5,
+          "traits": "clips with sound at 24 fps, a first frame plus up to 6 references, an optional audio reference"
+        },
+        "next": { "summary": "closed — kept for the next engine", "state": "closed" }
+      },
+      "image": {
+        "default": {
+          "summary": "Gen8.1 — up to 6 refCreationIds, negativePrompt applied at every preset; long, literal prose prompts; renders quoted text reliably",
+          "state": "open",
+          "engine": "gen8",
+          "label": "Gen8.1",
+          "displayName": "Gen8.1 images",
+          "allowed": true,
+          "maxRefCreationIds": 6,
+          "negativePrompt": true,
+          "traits": "long, literal prose prompts; renders quoted text reliably; up to 6 references read natively"
+        },
+        "next": { "summary": "closed — kept for the next engine", "state": "closed" }
+      }
     },
     "privateCloud": true,
-    "about": "2DAI runs its own Gen8.1 models, and unlike others, we don't resell model access. …"
+    "about": "2DAI runs its own Gen8.1 models, and unlike others, we don't resell model access. …",
+    "links": { "website": "https://www.2dai.io", "terms": "https://www.2dai.io/terms", "privacy": "https://www.2dai.io/privacy", "socials": [ … ] }
   }
 }
 ```
 
-The `next` lines read "closed — kept for the next engine" since the next channel closed on 2026-11-11.
+`allowed` is the account's access (video opens at Explorer). The `next` entries read "closed — kept for the next
+engine", `state: "closed"`, since the next channel closed on 2026-11-11.
 Generation replies add `aiModel` (`"gen8.1"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
 a wallpaper carries those of the wallpaper engine.
 
