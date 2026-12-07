@@ -83,13 +83,14 @@ Every `get_account` response carries a `platform` block, built from what the ser
     },
     "privateCloud": true,
     "about": "2DAI runs its own Gen8.1 models, and unlike others, we don't resell model access. …",
-    "links": { "website": "https://www.2dai.io", "terms": "https://www.2dai.io/terms", "privacy": "https://www.2dai.io/privacy", "socials": [ … ] }
+    "links": { "website": "https://www.2dai.io", "terms": "https://www.2dai.io/terms", "privacy": "https://www.2dai.io/privacy", "socials": [{ "id": "telegram", "name": "Telegram", "description": "…", "url": "https://t.me/Token2dAI" }] }
   }
 }
 ```
 
 `allowed` is the account's access (video opens at Explorer). The `next` entries read "closed — kept for the next
-engine", `state: "closed"`, since the next channel closed on 2026-11-11.
+engine", `state: "closed"`, since the next channel closed on 2026-11-11. `socials` lists every community network
+(Telegram, X, Instagram, YouTube, Reddit, TikTok); the sample shows the first.
 Generation replies add `aiModel` (`"gen8.1"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
 a wallpaper carries those of the wallpaper engine.
 

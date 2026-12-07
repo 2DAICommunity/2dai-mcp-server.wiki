@@ -16,6 +16,8 @@ hosted server and on the local one.
 | A Claude connector has no « Request headers » section | That section is in beta for some organizations; without it the connector cannot send your key. Use Claude Desktop (bridge or local) or Claude Code |
 | Claude refuses `https://mcp.2dai.io:800/mcp` | Claude connectors need an address without a port: use `https://mcp.2dai.io` |
 | The address shows a JSON card in the browser | Normal: the address is for AI apps, and the card says how to connect |
+| 413 `payload_too_large` | The request body is above 140 MiB and was refused before it was read. A file up to 100 MB fits as `base64` in `upload_image`; send one file per call |
+| A call answers « … this server stopped following it (the MCP server is restarting) » | The hosted server was redeployed while the call waited. Nothing is lost: the reply carries the `queueId` / `runId` — collect it with `check_generation` / `check_run`, do not submit it again |
 
 The key itself is checked by the API: a mistyped or revoked key gets
 [« The API key was rejected »](#the-api-key-was-rejected-invalid_api_key).
@@ -83,6 +85,10 @@ config, then restart the app.
 Scopes are set per key, at mint time, in **Dashboard → Integrations → API
 keys**. The error names the missing scope:
 
+- `read` — listing, checks, stats and downloads. The `generate_*` tools and
+  `run_workflow` also read the job's status with it: without `read`, a
+  submitted job comes back as the pending reply (« reading its status failed »):
+  it is not lost, but this key cannot follow or collect it.
 - `generate` — the key can read but not create. Mint a key with `generate`
   (uploads and cancels need it too).
 - `manage` — organising (move/trash/folders/groups) was blocked.
@@ -115,14 +121,23 @@ Almost never a real failure. A `generate_*` call blocks up to its wait
 budget (45 s by default) and then hands back a `queueId` — video and
 high-quality images routinely outlive the budget. Ask the agent to run
 `check_generation` with that queueId; the job kept running server-side and
-the charge stands. Two rules of thumb:
+the charge stands. Three rules of thumb:
 
 - **Collect, don't re-submit** — a re-submitted prompt is a new generation
-  and a new charge. (Accidental *rapid* duplicates are protected: an
-  identical submit inside the ~30 s idempotency window is refused as
-  `IDEMPOTENT_RETRY` without charging.)
+  and a new charge. (Accidental *rapid* duplicates are guarded: an identical
+  submit inside the ~30 s idempotency window is refused by the server without
+  charging, and the tool answers with the first job — `duplicate: true`,
+  « charged once, not a second time » — except a retry that lands just past
+  the edge of the window, which goes through as a new generation.)
 - Old queueIds don't expire — settled jobs are archived, never deleted, so
   `check_generation` keeps answering.
+- **Following failed is not a failure.** When the status read fails after the
+  submit (a 429, a 5xx, a network error, a 401 or a 404) or the hosted server
+  restarts, the call answers with the normal pending reply — `queueId`,
+  `pending: true` — and « Submitted, but this server stopped following it
+  (…) ». The job keeps running: collect it with `check_generation`. A Studio
+  run answers the same way with its `runId` (« This server stopped following
+  it (…); the run keeps going »): follow it with `check_run`.
 
 If you want longer one-shot calls, raise `TWODAI_WAIT_BUDGET_MS`; if your
 host's own tool timeout is short, lower it and lean on the ticket flow.
@@ -177,7 +192,14 @@ the key to the server as `x-api-key`.
 | `KEY_POLICY_CHANNEL` | The API key's policy stops at the `default` model channel: `imageModel` / `videoModel: "next"` is refused uncharged — submit on the default channel or use a key without a channel policy |
 | `TOO_MANY_REFS` | A tool's strict reference cap (6 on `generate_image` and the reference tools, the first frame + 6 on `generate_video`, 3 extra on `generate_wallpaper`) — nothing was charged, drop references |
 | "Too many generations already running" | The account's parallel-queue cap — wait for one to land or poll with `check_generation` |
-| "Rate limited" | Sustained call pressure — space the calls out a few seconds |
+| "Rate limited" | Sustained call pressure — the call was refused, nothing was submitted or charged; space the calls out a few seconds |
+| « Submitted, but this server stopped following it (…) » / « This server stopped following it (…); the run keeps going » | **Not an error.** The generation or the run was submitted and keeps running; reading its status failed (a 429, a 5xx, a network error, a 401 or a 404) or the hosted server restarted. The reply carries the `queueId` (`pending: true`) or the `runId`: collect it with `check_generation` / `check_run` — do not submit it again |
+| `<queueId>: could not be read (…)` in a `check_generation` batch | That lookup failed (`status: "unknown"`, `lookupFailed: true`, counted in `unreadable`); the job was **not** reported as ended — check it again in a few seconds |
+| Generation … ended as "failed": « … You weren't charged … » | The job ended without an output and was refunded. Among the reasons: `NSFW_MAX_EXCEEDED` (the render reached the NSFW ceiling — rate 1.0, or 0.8 with Block NSFW on — and was discarded) and `VISION_UNAVAILABLE` (the moderation pass could not score the render, so it was discarded; try again in a moment) |
+| "Upload rejected — … caps uploads at N MB" (`FILE_TOO_LARGE`) | The upload is above the tier's size cap: Explorer 10 MB, Holder 25 MB, Believer and Supporter 50 MB, Founder 100 MB. A Guest cannot upload (`UPLOAD_NOT_ALLOWED_FOR_TIER`); video clips upload from Holder (`VIDEOS_NOT_ALLOWED` below) |
+| « Already submitted moments ago by this exact request … » / « This exact request was already submitted moments ago … » | **Not an error.** The same call was made twice within the idempotency window; the server charged it once and the reply is that first job (`duplicate: true`) — collect it, nothing to redo |
+| `CLONE_NOT_PUBLISHABLE` | The creation is a copy of another account's creation: it cannot be made public — it stays private in the drive |
+| `DB_UNAVAILABLE` | The server could not read what it needed right now (a batch poll, the original of a copy being published, a chat's cards) — nothing changed; retry in a moment |
 | Similar-generation refused | Raw uploads and wallpaper outputs can't be re-derived by `generate_similar`, by design — generate them fresh instead |
 | `NOT_IN_TRASH` | Deletion is two-step by design, for creations, chats and workflows: `trash` first, then `delete` |
 | "That image is already in the target folder" | Duplicate-upload guard: same pixels, same folder |

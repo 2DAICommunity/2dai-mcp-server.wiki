@@ -54,6 +54,15 @@ hosted server.
 - **In a browser** — opening the address shows a short JSON card: name, version, how to connect, docs link.
 - **No disk of yours** — `savePath` and upload `path` are refused there: `download_creation` returns `downloadUrl`
   instead and uploads take `base64`. Same account, same behaviour otherwise.
+- **Request size** — a request body above 140 MiB is refused with 413 before it is read; a file up to 100 MB (the
+  Founder upload cap) fits in `base64`.
+- **Restarts** — when the hosted server is redeployed, a call still waiting on a generation or a Studio run answers at
+  once with its `queueId` / `runId` (« this server stopped following it »): collect it with `check_generation` /
+  `check_run`, never submit it again.
+- **POST only** — the server is stateless: every message is a POST. The optional SSE stream (`GET` on the address) is
+  answered 405, which the MCP spec allows for a server that offers none; a client that follows the spec (the official
+  MCP SDKs, `mcp-remote`, Cursor, Claude Code) carries on with POST. If an app ever fails to connect over this, tell
+  us at the community links below.
 
 Pick your app below and replace `2dai_sk_...` with your key.
 

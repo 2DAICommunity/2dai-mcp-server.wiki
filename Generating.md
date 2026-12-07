@@ -18,8 +18,10 @@ via `download_creation` on the local server, or come through its
 That's `generate_image`. Style and quality default to `"auto"` — the server
 picks sensible presets for your tier — and the agent can pass a
 `negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
-`16:9`, `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier, 1,500 to 20,000
-characters (`get_account` → `promptMaxChars`).
+`16:9`, `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier — Guest 1,500,
+Explorer 3,000, Holder 4,000, Believer 6,000, Supporter 8,000, Founder 20,000 characters (`get_account` →
+`recommendation.promptMaxChars`). A longer prompt is refused before any charge (`PROMPT_TOO_LONG`); a longer
+`negativePrompt` is cut, not refused.
 
 **Which quality?** The ids are the same for every tool — `fast`, `normal`,
 `high`, `max`, `ultra`, `ultimate`. The recommended everyday pick is **`max`**
@@ -62,10 +64,10 @@ Read the request the way a person would:
 - Check the reply: `width` and `height` come back with every generation — a
   phone picture must have `height > width`.
 
-The `generate_wallpaper` dimensions (`standard` 4:3, `photo` 3:2,
-`widescreen` 16:9, `ultrawide` 21:9) are **landscape desktop formats only**:
-they extend an existing creation sideways for a monitor. For a phone
-wallpaper, generate the picture directly in `9:19.5` with `generate_image`.
+`generate_wallpaper` only **expands an existing creation** to another shape
+(landscape, square, portrait, or `phonefullscreen` 9:19.5 — see
+[Wallpapers](#wallpapers)). For a NEW phone wallpaper, generate the picture
+directly in `9:19.5` with `generate_image`.
 
 ### Up to 6 references, legible text
 
@@ -78,7 +80,7 @@ and honours long, literal prompts: describe the scene plainly, refer to each
 reference by what it shows ("the singer with the red braids", "the neon-lit
 stage") — never by its position ("the second reference") — and avoid keyword
 lists. Each preset is priced on render time and every reference adds a
-surcharge — `costUsd` on the reply is the truth. `negativePrompt` is applied at
+surcharge (7 % of the price each) — `costUsd` on the reply is the truth. `negativePrompt` is applied at
 every preset. Finished creations are stamped `aiModel: "gen8.1"`
 and `imageEngine: "gen8"`.
 
@@ -99,14 +101,14 @@ Presets and clip lengths open by tier. `get_account` resolves them for the
 connected account — read them there; this table is the reference at the time
 of writing:
 
-| Tier | Image presets | Video presets | Video lengths |
-|---|---|---|---|
-| Guest | `fast`, `normal` | — (no video) | — |
-| Explorer | + `high` | `fast` | 1, 5 s |
-| Holder | + `max` | + `normal` | + 8 s |
-| Believer | + `ultra` | + `high` | + 10 s |
-| Supporter | + `ultimate` | `fast`, `normal`, `high` | + 12 s |
-| Founder | every preset | + `max`, `ultra`, `ultimate` | + 15, 17, 20 s |
+| Tier | Image presets | Video presets | Video lengths | Prompt cap |
+|---|---|---|---|---|
+| Guest | `fast`, `normal` | — (no video) | — | 1,500 |
+| Explorer | + `high` | `fast` | 1, 5 s | 3,000 |
+| Holder | + `max` | + `normal` | + 8 s | 4,000 |
+| Believer | + `ultra` | + `high` | + 10 s | 6,000 |
+| Supporter | + `ultimate` | `fast`, `normal`, `high` | + 12 s | 8,000 |
+| Founder | every preset | + `max`, `ultra`, `ultimate` | + 15, 17, 20 s | 20,000 |
 
 `"auto"` picks within the tier — images: `normal` for a Guest, `high` for an
 Explorer, from Holder a weighted draw over `max` / `ultra` / `ultimate` among
@@ -142,6 +144,9 @@ the prompt; an optional `extractionDirective` narrows what to extract)*
 *(smart-edit — the first ref is the image to EDIT, the prompt is the edit
 instruction, and up to 5 more refs can ride along as visual support: a logo
 to insert, a garment to borrow…)*
+
+TIXI always rewrites the prompt of `character-ref`, `generate_in_artistic_style` and `generate_wallpaper`; on
+`generate_image` it runs only with `enhance: true`.
 
 ### Reference caps are strict
 
@@ -202,9 +207,9 @@ and TIXI writes the scenario around it when it runs.
 > Upload `./theme.mp3`, then make an 8-second clip from the stage shot with it
 > as the soundtrack: the band walks on as the intro swells.
 
-**Styles and TIXI.** Every video style except `raw` (and `auto`) runs TIXI on
-the prompt and cannot switch it off — the style guidance only exists through
-that rewrite. `style: "raw"` sends the prompt verbatim; add `enhance: true` to
+**Styles and TIXI.** Every video style except `raw` runs TIXI on the prompt —
+`auto`, the default, included — and cannot switch it off: the style guidance
+only exists through that rewrite. `style: "raw"` sends the prompt verbatim; add `enhance: true` to
 have TIXI write the full brief (shots, pictures, sound) from a short idea, and
 start the prompt with `tixi ` for a thinking pass (the word is dropped from
 what TIXI reads).
@@ -250,12 +255,19 @@ stored).
 
 `generate_wallpaper` expands a creation into a wallpaper format, on its own
 engine — the original content is preserved and the surroundings painted outward.
-Dimensions: `standard` (4:3), `photo` (3:2), `widescreen` (16:9),
-`ultrawide` (21:9) — all landscape, for monitors; the dimension drives the
-price, and quality is fixed at Ultra. A phone wallpaper is not a
-`generate_wallpaper` job: generate it in `9:19.5` (see
-[Choosing the aspect ratio](#choosing-the-aspect-ratio)). An optional prompt and up
-to 3 extra refs steer the newly painted areas.
+Sizes (`dimension`):
+
+| Shape | Ids |
+|---|---|
+| Landscape (monitors) | `standard` (4:3), `photo` (3:2), `widescreen` (16:9), `ultrawide` (21:9) |
+| Square | `square` (1:1) |
+| Portrait | `portraitphoto` (2:3), `portraitstandard` (3:4), `portraitwidescreen` (9:16), `phonefullscreen` (9:19.5, fills a modern phone) |
+
+Any other id is refused, uncharged. The size drives the price, and quality is
+fixed at Ultra. To turn an existing picture into a phone wallpaper, use
+`phonefullscreen`; to make a NEW one, generate it in `9:19.5` with
+`generate_image` (see [Choosing the aspect ratio](#choosing-the-aspect-ratio)).
+An optional prompt and up to 3 extra refs steer the newly painted areas.
 
 ## Wait vs ticket
 
@@ -273,8 +285,28 @@ with an **adaptive wait**:
 > Still running after the wait budget — this is normal for video and
 > high-quality images. Call check_generation with queueId "…" to collect it.
 
+**A paid job is never lost.** If following it fails after the submit — a
+429, a 5xx, a network error, a 401 or a 404 on the status read — or the
+hosted server restarts (a deploy) while the call waits, the reply is **not an
+error**: it is the same pending reply (`queueId`, `status`, `pending: true`),
+and its text says so:
+
+> Submitted, but this server stopped following it (reading its status failed:
+> …). The generation keeps running and is not lost — do not submit it again.
+> Call check_generation with queueId "…" to collect it.
+
+(On a restart the parenthesis reads « the MCP server is restarting ».) Collect
+it with `check_generation`, exactly like a job that outlived the budget. An
+error such as « Rate limited », out of credit or a refused preset comes from
+the submit itself: nothing was queued or charged.
+
 `check_generation` is free, reports progress, and returns the finished
-creation (with preview) once it lands. Old `queueId`s keep working
+creation (with preview) once it lands. With `queueIds` (up to 25) it reads a
+batch in one request (`GET /v1/queue?ids=` on servers 2.15.7+; one read per id
+on older ones), one line per job: a job that cannot be read — unknown to the
+server, or the batch read failed (a 429, a 5xx, `DB_UNAVAILABLE`) — is
+reported as « could not be read », with `status: "unknown"`, `lookupFailed:
+true` and an `unreadable` count — never as « failed »; check it again. Old `queueId`s keep working
 indefinitely — settled jobs are archived, never deleted. Agents can also
 pass `wait: false` to any generate tool to get the ticket immediately and
 keep working while the job runs.
@@ -284,17 +316,20 @@ re-submitted prompt is a **new generation and a new charge**.
 
 ## Safe retries
 
-Transports hiccup, and hosts retry. Two layers make that safe:
+Transports hiccup, and hosts retry. Two layers guard against a double charge:
 
-- **Client idempotency** — each submit carries a token that is stable for
-  identical arguments within a ~30 s window (`TWODAI_IDEMPOTENCY_WINDOW_MS`).
-  A host retry of the same call inside the window is refused by the API as an
-  idempotent retry — **never charged twice** — with a pointer to find the
-  original via `check_generation` or `list_creations`. The same request
-  minutes later is simply a new generation, as it should be.
-- **Server dedup on `generate_similar`** — the server rebuilds the submit
-  from the stored creation, so its own ~5 s dedup window is the authority
-  there.
+- **Client idempotency** — every `generate_*` submit, `generate_similar`
+  included, carries a token that is stable for identical arguments within a
+  ~30 s window (`TWODAI_IDEMPOTENCY_WINDOW_MS`). A host retry of the same call
+  inside the window is refused by the API as an idempotent retry
+  (`IDEMPOTENT_RETRY`), uncharged. On servers 2.15.7+ that refusal names the
+  first job, and the tool answers with it — queued, pending or ready, with
+  `duplicate: true` and « charged once, not a second time ». (An older server
+  sends no `queueId`: the tool then says so and points to `list_creations` /
+  `check_generation`.) The window is a time bucket, so a retry that lands just
+  past its edge goes through as a new generation: it is a guard against host
+  retries, not a reason to resubmit. The same request minutes later is simply
+  a new generation, as it should be.
 
 ## Cancelling
 
@@ -316,5 +351,16 @@ as a clear tool error, uncharged, with the reason (never the prompt), the
 category when the content is prohibited and the Terms of Use link
 ([www.2dai.io/terms](https://www.2dai.io/terms)). Creation rows surface `nsfwFlagged` and `nsfwRate` on
 purpose, so hosts and agents can apply their own safeguards on top of the
-platform's — and NSFW-flagged creations can never be published to the public
-feed.
+platform's — and content-rated creations (`nsfwFlagged`, or `nsfwRate ≥ 0.8`)
+can never be published to the public feed.
+
+A finished output is rated before it is kept. From Near-nude (`nsfwRate ≥ 0.8`)
+it is normally kept and charged but restricted (`contentRestricted: true`:
+masked in the drive, caption withheld from the reply). Two outcomes **discard** the render
+and refund it — the job ends `failed` and the tool answers with the server's
+sentence (« You weren't charged… »):
+
+- `NSFW_MAX_EXCEEDED` — the rate reached the platform ceiling (1.0), or 0.8
+  when the account has Block NSFW on;
+- `VISION_UNAVAILABLE` — the moderation pass could not score the render; try
+  again in a moment.

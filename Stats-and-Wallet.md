@@ -61,7 +61,7 @@ Four kinds under one tool:
 
 | `kind` | Returns |
 |---|---|
-| `transactions` | Deposits, withdrawals and swaps, newest first, paged (`limit` 5–50, `page` 0-based) |
+| `transactions` | Deposits, withdrawals and swaps, newest first, paged (`limit` 5–50, default 20; `page` 0-based) |
 | `balance` | $2DAI balance chart points over a window (`limit` in **days**, 7–365, default 90) |
 | `credit` | USD-credit chart points, same windowing |
 | `sources` | Where credit came from and went over `days` (default 30): accrued, bonuses, swapped in, spent on generations |

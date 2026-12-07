@@ -91,9 +91,9 @@ excluded unless `includeNsfw` is set, and every row still carries its
 > Make a "Client X" folder inside a new "Work" group, star it, and use the
 > best render as its cover.
 
-- **`create`** — a title, optionally a `description` and a `groupId` to
-  create it inside a group.
-- **`rename`** — title and/or description.
+- **`create`** — a title (**40 characters max**), optionally a
+  `description` (up to 300) and a `groupId` to create it inside a group.
+- **`rename`** — title (40 max) and/or description.
 - **`delete`** — the folder disappears; its creations **detach to the drive
   root** by default, or go to (restorable) trash with `trashContents: true`.
   Folder deletion is never a permanent creation delete.
@@ -101,9 +101,13 @@ excluded unless `includeNsfw` is set, and every row still carries its
   smart collection in `list_creations`.
 - **`set-poster`** — pin a creation as the folder cover (`"none"` clears it).
 - **Groups** are the collapsible sidebar sections that hold folders:
-  `create-group`, `rename-group`, `delete-group` (only detaches its folders
-  — nothing else is deleted), `list-groups`, and `move-to-group` on a folder
-  (`"none"` detaches). `list-groups` needs only `read`; everything else here
+  `create-group` (title up to 40 characters, optional `color`: violet, indigo,
+  blue, sky, teal, green, amber, orange, pink, red — the next one in turn by
+  default), `rename-group` (a new `title` and/or `color`), `delete-group` (only
+  detaches its folders — nothing else is deleted), `list-groups` (optional
+  `sort`: `index` — the sidebar order, the default — `date-desc`, `date-asc`,
+  `name-asc`, `name-desc`, `update-desc`; rows carry `color`), and
+  `move-to-group` on a folder (`"none"` detaches). `list-groups` needs only `read`; everything else here
   is `manage`.
 
 `list_folders` (scope `read`) pages the folder list — `sort: "index"`
@@ -119,9 +123,20 @@ of a video clip (`audioCreationId` + `audioUse` on `generate_video`),
 
 Puts a local image (or raw base64) on your cloud drive so generations can
 reference it — jpeg/png/webp/gif, or an mp4/m4v video clip (the same container,
-stored as mp4; accounts allowed to upload videos only). Free, `generate` scope,
-max **10 MB** on the free tier and up to **100 MB** at Founder (a 413 carries the
-account's actual max). An unreadable file is refused with 400 `INVALID_MEDIA`, a
+stored as mp4; from the **Holder** tier, `VIDEOS_NOT_ALLOWED` below). Free,
+`generate` scope. Uploads open at Explorer (a Guest gets
+`UPLOAD_NOT_ALLOWED_FOR_TIER`), and the size cap follows the tier:
+
+| Tier | Max file size |
+|---|---|
+| Explorer | 10 MB |
+| Holder | 25 MB |
+| Believer, Supporter | 50 MB |
+| Founder | 100 MB |
+
+A larger file gets 413 `FILE_TOO_LARGE`, with the account's actual max. On the
+hosted server a request body above 140 MiB is refused with 413 before it is
+read — a file up to 100 MB fits in `base64`. An unreadable file is refused with 400 `INVALID_MEDIA`, a
 DRM-protected clip (iTunes / FairPlay, CENC) with 400 `PROTECTED_MEDIA`. Every
 upload goes through the platform's moderation pass — NSFW beyond the
 account's ceiling is rejected, and a flagged-but-accepted upload comes back
@@ -153,7 +168,10 @@ Two behaviors, one tool:
   key>` — even if your app sends the key to the server as `x-api-key` (public
   creations need none).
 
-Accepts a `creationId` (preferred) or a raw `cdnId`.
+Accepts a `creationId` (preferred) or a raw `cdnId`. The bytes carry the 2DAI
+watermark by default (`watermark: true`, images and video frames; an audio file
+is never stamped); downloading without it (`watermark: false`) is a
+Holder-and-above option of the account.
 
 ## The file sandbox
 

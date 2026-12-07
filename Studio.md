@@ -12,7 +12,7 @@ you want:
 | `generate` | run, resume or stop a run; create a task, turn it on, change its trigger, inputs, input box or daily cap |
 
 `inputs` (on `run_workflow` and `manage_task`) also need `read`: the server reads the workflow's input boxes to type
-the values.
+the values. `run_workflow` also reads the run with `read` to follow it after it starts.
 
 Scopes are fixed at mint time. Bot, community and partner keys (keys with a policy) are refused with
 `KEY_POLICY_FORBIDDEN`.
@@ -53,6 +53,10 @@ A readable summary, never the graph:
    step (cost, `creationIds`, text, error) and the `outputs`. A run still going comes back with its **`runId`**:
    follow it with `check_run`. Never start it again — a second run while one is live is refused with the live
    `runId` (`RUN_IN_PROGRESS`), uncharged.
+4. Once the run has started it is never lost: if following it fails (a 429, a 5xx, a network error, a 401 or a 404
+   on the read) or the hosted server restarts while the call waits, the reply is **not an error** — it is the run
+   with its `runId`, and its text says « This server stopped following it (…); the run keeps going. Call check_run
+   with this runId to follow it — do not start it again. »
 
 Options:
 
@@ -96,17 +100,22 @@ Studio folders: `manage_item_folders` with `kind: "studio"` (same actions as the
 
 ## Tasks — `list_tasks`, `manage_task`
 
-A task runs a workflow by itself: every N minutes (`interval`, a multiple of 10), every day at a time (`daily`,
-`HH:MM` + an IANA time zone), or on each new file in a Cloud collection (`folder-new-file` + `inputBoxId`, the image
-or video input box the file goes into). One task per workflow.
+A task runs a workflow by itself: every N minutes (`interval`, a multiple of 10 from 10 minutes to 168 hours), every
+day at a time (`daily`, `HH:MM` + an IANA time zone), or on each new file in a Cloud collection (`folder-new-file` +
+`inputBoxId`, the image or video input box the file goes into). One task per workflow.
+
+Tasks open at **Holder**, which runs 1 task at a time (Believer 2, Supporter 4, Founder 8). Each task has a **daily
+cap** from $0.10 to $1,000, $5 by default. `list_tasks` → `limits` gives the account's own figures.
 
 - `list_tasks`: every task with its trigger, daily cap, today's spend, next run, pause reason, last skip and last run,
   plus the limits of the account (how many tasks, shortest interval, cap range).
 - `manage_task`:
-  - `create` — `workflowId`, `triggerKind` and its fields; optional `title`, `inputs`, `dailySpendCapUsd`. The task
-    is **on by default**, like on the web: `enabled: false` creates it off.
+  - `create` — `workflowId`, `triggerKind` and its fields (`everyMinutes`; `time` + `timeZone`; `folderId` +
+    `inputBoxId`); optional `title`, `inputs`, `dailySpendCapUsd`. The task is **on by default**, like on the web:
+    `enabled: false` creates it off.
   - `update` — `title`, the trigger, `inputBoxId` (`"none"` clears it), `inputs` (or `clearInputs`),
-    `dailySpendCapUsd`.
+    `dailySpendCapUsd`. A rename alone needs `manage`; a change to the trigger, inputs, input box or cap needs
+    `generate`; an update that does both needs both.
   - `turn-on`, `turn-off`, `delete`.
 - **A task spends on its own.** It fires on the scheduler in the account's name, bounded by its **daily cap**, not
   by the key's cap. Say so to the user before creating or turning one on.
@@ -124,6 +133,7 @@ box can also take another collection through `inputs`. This server never edits a
 | Error | Meaning |
 |---|---|
 | « Studio needs the opt-in "studio" scope… » | Mint a new key with Studio and the verb it lacks |
+| « This server stopped following it (…); the run keeps going » | **Not an error**: the run started and keeps going; follow its `runId` with `check_run`, never start it again |
 | `KEY_POLICY_FORBIDDEN` | A bot, community or partner key — use a personal key |
 | `RUN_IN_PROGRESS` | A run is live: follow its `runId` with `check_run`; nothing was charged |
 | `COST_ABOVE_MAX` | The quote is above `maxCostUsd`; ask the user before raising it |

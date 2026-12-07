@@ -91,10 +91,15 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **37 tools, least privilege.** Keys are scoped (`read`, `generate`,
   `manage`, `publish`, and the opt-in areas `finance`, `chats`, `studio`); a
   tool your key doesn't cover returns an actionable error, not a crash.
-- **Generation and Studio runs spend real credit.** Everything else —
+- **Generation, Studio runs and Studio tasks spend real credit.** Everything else —
   listing, stats, downloads, organising, wallet and chat reads, quotes — is
-  free. A Studio run needs a quote first and a `maxCostUsd`. The server tells agents to
+  free. A Studio run needs a quote first and a `maxCostUsd`; a task spends on
+  its own schedule within its daily cap. The server tells agents to
   check `get_account` before proposing work.
+- **A paid job is never lost.** A long generation answers with its `queueId`,
+  a Studio run with its `runId` — also when following it fails or the hosted
+  server restarts mid-wait. Collect it with `check_generation` / `check_run`;
+  never submit it again.
 - **The model can see what it made.** Finished images come back as inline
   downscaled previews, so the agent can look at the result and iterate;
   full-resolution bytes go to disk (local server) or come through

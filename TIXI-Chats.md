@@ -19,11 +19,12 @@ Bot, community and partner keys (keys with a policy) are refused with `KEY_POLIC
   `image`, `video`), `trashed` (the conversations trash), `excludeNsfw`.
 - NSFW chats are listed like on the web, with `nsfw: true`. `excludeNsfw: true` leaves them out.
 - `sort`: `last-message` (default), `updated`, `created`, `az`, `trashed-at` (default in the trash).
-- `limit` 1–100 (default 20), `page` from 1. The reply has `total`, `hasMore` and the account's `counts` (active,
-  trashed, limit).
+- `limit` 1–100 (default 20), `page` from 1. The reply has `total`, `hasMore` and the account's `counts` (`active`,
+  `trashed`, and `max`, the chat limit — 0 = unlimited).
 
-A row: `chatId`, `title`, `summary`, `mode`, `favorite`, `nsfw`, `chatFolderId`, `messageCount`, `lastMessageAt`,
-and `busy` while TIXI is writing a reply.
+A row: `chatId`, `title`, `summary` (first 240 characters), `mode`, `favorite`, `nsfw`, `chatFolderId`,
+`messageCount`, `lastMessageAt`, `trashed` / `trashedAt` in the trash, `busy` while TIXI is writing a reply and
+`generating` while generations launched from its cards are still in the queue.
 
 ## Read a chat — `get_chat`
 
@@ -32,7 +33,7 @@ and `busy` while TIXI is writing a reply.
 - One page of messages, **oldest first within the page**. Default: the latest 20.
 - Older messages: pass `before` = the `nextBefore` of the previous page. Reading forward: `from` = an index (then
   `nextFrom`). Not both.
-- Texts are cut at `maxChars` (default **1000**; `0` = full; other values are clamped to 100..20000). A cut message has
+- Texts are cut at `maxChars` (default **1000**; `0` = full; 1–99 count as 100; 20000 at most). A cut message has
   `truncated: true`. One message in full: `from=<index>, limit=1, maxChars=0`.
 - A user message has `text`; a TIXI message has `reply` and, when it acted, a `card`: the tool, the prompt, the
   settings, its `status` (`draft`, `running`, `generated`, `failed`) and the **`creationIds`** it made. Open them
