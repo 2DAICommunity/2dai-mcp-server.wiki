@@ -81,7 +81,7 @@ reference by what it shows ("the singer with the red braids", "the neon-lit
 stage") — never by its position ("the second reference") — and avoid keyword
 lists. Each preset is priced on render time and every reference adds a
 surcharge (7 % of the price each) — `costUsd` on the reply is the truth. `negativePrompt` is applied at
-every preset. Finished creations are stamped `aiModel: "gen8.1"`
+every preset. Finished creations are stamped `aiModel: "gen8.2"`
 and `imageEngine: "gen8"`.
 
 ### Channels and engines
@@ -90,7 +90,7 @@ and `imageEngine: "gen8"`.
 (`platform.engines.<video|image>.<default|next>`: `summary`, `state` — `open`,
 `same` or `closed` — and, from server 2.9.0, `maxRefCreationIds`, sound,
 aspect ratio and frame rate); today the default channels of `generate_image` and
-`generate_video` run the Gen8 engines (Gen8.1). `next` (`imageModel` /
+`generate_video` run the Gen8 engines (Gen8.2). `next` (`imageModel` /
 `videoModel`) is kept for the next engine: the next channel closed on
 2026-11-11 and answers `IMAGE_MODEL_UNAVAILABLE` / `VIDEO_MODEL_UNAVAILABLE`,
 uncharged, until an engine opens it. Leave both parameters unset.
