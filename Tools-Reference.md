@@ -33,7 +33,8 @@ it is left out. Ids of creations are 32-character strings; chat, workflow, run a
 The connected account: available credit, tier, the API key's label, scopes
 and spend cap, **every quality preset with the account's access** (allowed or
 tier-locked) and the best pick open to it, the video lengths with their locks,
-and **the engine behind each channel** with what it takes. Agents are told to call this before proposing generations, to
+and **the engine behind each channel** with what it takes, and **the style ids** `generate_image` and `generate_video`
+accept (`styles.image` / `styles.video`, each with its name and a short description; server 2.16.1+). Agents are told to call this before proposing generations, to
 check there is headroom and the right scopes — and to read the presets here
 instead of probing them by submitting (a locked preset is refused at submit
 with a 403 and wastes a round-trip).
@@ -118,12 +119,13 @@ legible text, long literal prompts, priced on render time.
     next engine — see [Channels](Generating#channels-and-engines).
   - `refCreationIds` — array of creation ids, optional, up to 6; strict (`TOO_MANY_REFS`, uncharged, above the cap of
     the engine behind the channel); each reference adds a surcharge.
-  - `aspectRatio` — `"1:1"` (default), `"16:9"`, `"9:16"`, `"9:19.5"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`. Phone
+  - `aspectRatio` — `"1:1"` (default), `"16:9"`, `"21:9"` (ultrawide), `"9:16"`, `"9:19.5"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"`. Phone
     wallpaper / lock screen = `9:19.5`, story = `9:16`, tablet portrait = `3:4`, desktop = `16:9`; "widescreen" alone
     is landscape; see [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio).
   - `quality` — `"auto"` (default, picked by tier), `"fast"`, `"normal"`, `"high"`, `"max"`, `"ultra"`,
     `"ultimate"`.
-  - `style` — string, optional: a style id, or `"auto"` (default).
+  - `style` — string, optional: a style id of `get_account` → `styles.image`, or `"auto"` (default: the server picks one
+    from the prompt). An unknown id is refused, uncharged (`INVALID_STYLE`).
   - `negativePrompt` — string, optional, up to 20,000 characters; applied at every preset. Past the account's cap it
     is cut, not refused.
   - `allowNSFW` — boolean, optional: permit adult content, if the account allows it.
@@ -225,7 +227,7 @@ never submit again.
     uncharged.
   - `quality` — same values as `generate_image`, default `"auto"`: a preset from `get_account` → `qualities.video`,
     recommended `high`; `auto` takes `high` when the tier opens it, else the best of `normal` / `fast`.
-  - `style` — string, optional: a motion style id, or `"auto"` (default). Every style except `raw` — `auto`
+  - `style` — string, optional: a motion style id of `get_account` → `styles.video`, or `"auto"` (default). Every style except `raw` — `auto`
     included — runs TIXI on the prompt and cannot switch it off; `raw` sends the prompt verbatim.
   - `enhance` — boolean, optional (default `false`): with `style: "raw"`, TIXI writes the full brief from your idea;
     a prompt starting with `tixi ` adds a thinking pass.

@@ -18,7 +18,7 @@ via `download_creation` on the local server, or come through its
 That's `generate_image`. Style and quality default to `"auto"` — the server
 picks sensible presets for your tier — and the agent can pass a
 `negativePrompt` for things to avoid. Aspect ratios: `1:1` (default),
-`16:9`, `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier — Guest 1,500,
+`16:9`, `21:9` (ultrawide), `9:16`, `9:19.5`, `4:3`, `3:4`, `3:2`, `2:3`. Prompts are capped per account tier — Guest 1,500,
 Explorer 3,000, Holder 4,000, Believer 6,000, Supporter 8,000, Founder 20,000 characters (`get_account` →
 `recommendation.promptMaxChars`). A longer prompt is refused before any charge (`PROMPT_TOO_LONG`); a longer
 `negativePrompt` is cut, not refused.
@@ -48,6 +48,7 @@ place the picture is going to, picked from this table:
 | Photo print, postcard, X/Twitter feed image | `3:2` | Landscape Photo | — |
 | Tablet in landscape, classic monitor, illustration | `4:3` | Landscape Standard | 1600 × 1248 |
 | **Desktop or laptop wallpaper** (MacBook, PC), YouTube cover, video thumbnail | **`16:9`** | Widescreen | 1872 × 1072 |
+| Curved or ultrawide monitor, panorama, cinematic banner | `21:9` | Ultrawide | — |
 
 Read the request the way a person would:
 
