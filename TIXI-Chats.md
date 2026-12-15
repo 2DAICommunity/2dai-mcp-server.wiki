@@ -5,7 +5,8 @@ scope, **`chats`**, that no key has by default: tick « TIXI chats » when you m
 read, **Manage** to organise). Scopes are fixed at mint time: an older key needs to be replaced, not edited.
 
 **Read and organise only.** This server never writes a message, never creates or branches a chat, never changes a
-chat's mode, NSFW setting or auto-launch, and never launches a prompt card (that would spend). Reading a chat writes
+chat's mode, NSFW setting, auto-launch or Extra Thinking (TIXI reasons before each answer, the same reasoning as a
+prompt that starts with « tixi » in the tools; set on the web), and never launches a prompt card (that would spend). Reading a chat writes
 nothing: it stays « unseen » on the web, no note is posted.
 
 Bot, community and partner keys (keys with a policy) are refused with `KEY_POLICY_FORBIDDEN`.
@@ -77,4 +78,4 @@ These folders are not the Cloud collections of `list_folders`.
 | `CHAT_NOT_FOUND` | No such chat on this account (or it was deleted) |
 | `ASSISTANT_DISABLED` | TIXI is switched off on the server for now |
 | `DB_UNAVAILABLE` | The chat's card results could not be read right now; retry in a moment |
-| `UNSUPPORTED_FIELD` | The API never changes `mode`, `nsfw`, `autoLaunch` or `pinned` |
+| `UNSUPPORTED_FIELD` | The API never changes `mode`, `nsfw`, `autoLaunch`, `thinking` (Extra Thinking) or `pinned` |

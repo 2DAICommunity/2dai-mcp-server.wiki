@@ -13,13 +13,14 @@ One consolidated read. The first line is a ready-made summary the agent can
 relay verbatim:
 
 ```
-1 284 creations (23 this week, streak 6d) · 4.2/50 GB · 30d: 210 gens, $14.30 · stats 12min old
+1 284 creations (23 this week, streak 6d) · 4.2/10 GB · 30d: 210 gens, $14.30 · stats 12min old
 ```
 
 The JSON block underneath has three sections:
 
 - **`overview`** — storage (used/quota, split by images, video, uploads,
-  trash), counters (total and this-week creations, folder counts, trash),
+  TIXI conversations (`conversationBytes`, counted in the used total) and
+  trash; the quota is the tier's: 0.1, 0.5, 2, 10, 30 or 100 GB), counters (total and this-week creations, folder counts, trash),
   the daily creation streak, smart-collection counts, and per-tool recents
   (latest creation ids per generation tool — a natural "continue where I
   left off" hook).

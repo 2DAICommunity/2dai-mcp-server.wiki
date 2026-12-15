@@ -354,6 +354,13 @@ purpose, so hosts and agents can apply their own safeguards on top of the
 platform's — and content-rated creations (`nsfwFlagged`, or `nsfwRate ≥ 0.8`)
 can never be published to the public feed.
 
+The labels (`nsfwLabel`) and who they suit: SFW (under 0.6) is safe for
+everyone, children included; Suggestive (0.6) is for an adult audience but safe
+for work (also a real-looking woman in nightwear or getting ready for bed, a
+real-looking mermaid even covered, a cabaret, burlesque or showgirl costume;
+the same covered scene drawn as anime or a cartoon is SFW); Near-nude (0.8) and
+Adult NSFW (0.99) are not safe for work; Prohibited (1.0) is refused.
+
 A finished output is rated before it is kept. From Near-nude (`nsfwRate ≥ 0.8`)
 it is normally kept and charged but restricted (`contentRestricted: true`:
 masked in the drive, caption withheld from the reply). Two outcomes **discard** the render
