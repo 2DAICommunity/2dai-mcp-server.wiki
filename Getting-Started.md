@@ -39,7 +39,7 @@ Two ways, with the exact same tools:
 
 - **Hosted at `https://mcp.2dai.io`** — nothing to install: add the address and your key to your AI app. Best when
   you want the fastest setup.
-- **Local, over stdio via `npx`** — Node 18+, the server runs on your machine and can read and save files inside
+- **Local, over stdio via `npx`** — Node 22+, the server runs on your machine and can read and save files inside
   the folder it runs in. Best when you want full control of the process.
 
 ### Hosted — `https://mcp.2dai.io`
@@ -95,7 +95,7 @@ key: use Claude Desktop (bridge or local, below) or Claude Code.
 
 Claude Desktop skips `url` entries in `claude_desktop_config.json` (macOS:
 `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows:
-`%APPDATA%\Claude\claude_desktop_config.json`). Use the `mcp-remote` bridge (started by `npx`, Node 18+), or the
+`%APPDATA%\Claude\claude_desktop_config.json`). Use the `mcp-remote` bridge (started by `npx`, Node 22+), or the
 [local server](#local--npx):
 
 ```json
@@ -395,7 +395,7 @@ new connection › Add to agent. The agent's user enters the key.
 
 ### Local — `npx`
 
-The server runs on your machine over stdio via `npx` (Node 18+). The key is read from the `TWODAI_API_KEY`
+The server runs on your machine over stdio via `npx` (Node 22+). The key is read from the `TWODAI_API_KEY`
 environment variable **only** — it is never passed as a tool argument, so it never appears in the model's context.
 The local server can read and save files inside the folder it runs in (`TWODAI_FILE_ACCESS=cwd`, the default; see
 [Library & Drive](Library-and-Drive#the-file-sandbox)).

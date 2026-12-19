@@ -83,7 +83,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
 - **Hosted or local.** `https://mcp.2dai.io` needs nothing installed
   (`/mcp` and the old `:800/mcp` address keep working). The npm package
   [`2dai-mcp-server`](https://www.npmjs.com/package/2dai-mcp-server) runs
-  locally over **stdio** via `npx` — nothing to install permanently, Node 18+.
+  locally over **stdio** via `npx` — nothing to install permanently, Node 22+.
 - **One API key.** Created at **2dai.io → Dashboard → Integrations → API
   keys**. Hosted, your app sends it in a header (`Authorization: Bearer` or
   `x-api-key`); locally, it is the `TWODAI_API_KEY` environment variable.

@@ -26,8 +26,8 @@ The key itself is checked by the API: a mistyped or revoked key gets
 
 Work through these in order:
 
-1. **Node 18+.** `node --version` in the same environment your host runs in.
-   The package declares `engines: node >=18` and will not run on older
+1. **Node 22+.** `node --version` in the same environment your host runs in.
+   The package declares `engines: node >=22` and will not run on older
    runtimes.
 2. **Run it by hand** to see the real error — the same command your host
    runs:
