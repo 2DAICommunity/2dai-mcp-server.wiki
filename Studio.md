@@ -32,10 +32,10 @@ Scopes are fixed at mint time. Bot, community and partner keys (keys with a poli
 A readable summary, never the graph:
 
 - `boxes`: each box in order with its title (`#2` when two boxes share a title), block, category, what feeds it,
-  its own prompt (cut at 300 characters) and, for Save / Folder boxes, the Cloud collection (`folderId`).
+  its own prompt (cut at 300 characters) and, for Save to collection / Collection boxes, the Cloud collection (`folderId`).
 - `inputs`: the input and setting boxes a run may change, each setting with `key`, `type`, current `value`,
   `required`, `options` (choices), `min` / `max`.
-- `issues`: what blocks a run today, e.g. `FOLDER_GONE` (« Save to folder #2: its collection was deleted »).
+- `issues`: what blocks a run today, e.g. `FOLDER_GONE` (« Save to collection #2: Collection deleted — pick another »).
 - `task`, `activeRunId` and the 5 latest runs.
 
 ## Run a workflow — `run_workflow`
@@ -124,7 +124,7 @@ cap** from $0.10 to $1,000, $5 by default. `list_tasks` → `limits` gives the a
 
 ## FOLDER_GONE
 
-A Save or Folder box files into a Cloud collection that was deleted (or a task watches one). The run or the task is
+A Save to collection or Collection box files into a Cloud collection that was deleted (or a task watches one). The run or the task is
 refused before any charge. The user picks another collection **in the Studio editor** (`viewUrl`); a Folder input
 box can also take another collection through `inputs`. This server never edits a workflow.
 
