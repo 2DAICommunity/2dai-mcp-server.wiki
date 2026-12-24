@@ -33,8 +33,8 @@ A readable summary, never the graph:
 
 - `boxes`: each box in order with its title (`#2` when two boxes share a title), block, category, what feeds it,
   its own prompt (cut at 300 characters) and, for Save to collection / Collection boxes, the Cloud collection (`folderId`).
-- `inputs`: the input and setting boxes a run may change, each setting with `key`, `type`, current `value`,
-  `required`, `options` (choices), `min` / `max`.
+- `inputs`: the input and setting boxes a run may change, each setting with `key`, `label`, `type`, current `value`,
+  `required`, `options` (choices; a locked one is marked `locked`), `min` / `max`, `maxLength`.
 - `issues`: what blocks a run today, e.g. `FOLDER_GONE` (« Save to collection #2: Collection deleted — pick another »).
 - `task`, `activeRunId` and the 5 latest runs.
 
@@ -62,7 +62,7 @@ Options:
 
 - `inputs`: `[{ boxId, key, value }]` from `get_workflow` → `inputs`, for **this run only** (never saved in the
   workflow). Values are text; the server's setting type decides: numbers as digits, booleans as `"true"` /
-  `"false"`, a random source as its JSON object. A Folder input box takes another Cloud collection here
+  `"false"`, a random source as its JSON object. A Collection box takes another Cloud collection here
   (`key: "folderId"`).
 - `forceAll: true` runs every box again (no reuse); `forceBoxIds` regenerates only those boxes.
 - `revision`: the revision you read; a newer saved workflow is refused (`STALE_REVISION`).
@@ -104,7 +104,7 @@ A task runs a workflow by itself: every N minutes (`interval`, a multiple of 10 
 day at a time (`daily`, `HH:MM` + an IANA time zone), or on each new file in a Cloud collection (`folder-new-file` +
 `inputBoxId`, the image or video input box the file goes into). One task per workflow.
 
-Tasks open at **Holder**, which runs 1 task at a time (Believer 2, Supporter 4, Founder 8). Each task has a **daily
+Tasks open at **Holder**, with 1 task (Believer 2, Supporter 4, Founder 8). Each task has a **daily
 cap** from $0.10 to $1,000, $5 by default. `list_tasks` → `limits` gives the account's own figures.
 
 - `list_tasks`: every task with its trigger, daily cap, today's spend, next run, pause reason, last skip and last run,
@@ -124,9 +124,10 @@ cap** from $0.10 to $1,000, $5 by default. `list_tasks` → `limits` gives the a
 
 ## FOLDER_GONE
 
-A Save to collection or Collection box files into a Cloud collection that was deleted (or a task watches one). The run or the task is
-refused before any charge. The user picks another collection **in the Studio editor** (`viewUrl`); a Folder input
-box can also take another collection through `inputs`. This server never edits a workflow.
+A box uses a Cloud collection that was deleted — a Save to collection or Move to collection box files into it, a
+Collection box names it, a Made from or Creations of box reads it — or a task watches one. The run or the task is
+refused before any charge. The user picks another collection **in the Studio editor** (`viewUrl`); a Collection box
+can also take another collection through `inputs`. This server never edits a workflow.
 
 ## Errors you may see
 
@@ -143,6 +144,7 @@ box can also take another collection through `inputs`. This server never edits a
 | `STALE_REVISION` | The workflow was saved again; read it and retry |
 | `NOT_ACTIVE` / `NOT_RESUMABLE` | The run already ended / cannot be resumed |
 | `TASK_EXISTS` | The workflow already has a task: update it |
+| `TOO_MANY_SCHEDULES` | The tier's task limit is reached (`list_tasks` → `limits`): delete a task before creating one, or turn one off before turning another on |
 | `STUDIO_PAUSED` | Studio is paused for a while; try again later |
 | `STUDIO_NOT_ALLOWED_FOR_TIER` / `SCHEDULES_NOT_ALLOWED_FOR_TIER` | The tier has no Studio / no tasks |
 | `WORKFLOW_TRASHED` | Restore the workflow first |

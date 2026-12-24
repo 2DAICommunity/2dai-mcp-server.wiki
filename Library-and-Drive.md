@@ -117,11 +117,7 @@ returns them in the user's manual sidebar order.
 
 > Upload `./sketch.png` as a reference and put it in my Refs folder.
 
-An MP3 goes through `upload_audio` instead: it becomes the audio reference
-of a video clip (`audioCreationId` + `audioUse` on `generate_video`),
-5 minutes max, from Explorer (like video), listed with `mediaKind: "audio"`.
-
-Puts a local image (or raw base64) on your cloud drive so generations can
+`upload_image` puts a local image (or raw base64) on your cloud drive so generations can
 reference it — jpeg/png/webp/gif, or an mp4/m4v video clip (the same container,
 stored as mp4; from the **Holder** tier, `VIDEOS_NOT_ALLOWED` below). Free,
 `generate` scope. Uploads open at Explorer (a Guest gets
@@ -150,6 +146,10 @@ with `nsfwFlagged` set.
   are inherited, and the pair shows up as an edit family in lineage-aware
   listings (`usedRef`).
 
+An MP3 goes through `upload_audio` instead: it becomes the audio reference
+of a video clip (`audioCreationId` + `audioUse` on `generate_video`),
+5 minutes max, from Explorer (like video), listed with `mediaKind: "audio"`.
+
 ## Downloading — `download_creation`
 
 > Save that at full resolution to `./renders/`.
@@ -172,6 +172,15 @@ Accepts a `creationId` (preferred) or a raw `cdnId`. The bytes carry the 2DAI
 watermark by default (`watermark: true`, images and video frames; an audio file
 is never stamped); downloading without it (`watermark: false`) is a
 Holder-and-above option of the account.
+
+A watermarked file is never served without its watermark. When the watermark
+cannot be applied right now, the download answers HTTP 503 « … watermark
+failed, retry shortly » with `Retry-After: 10` (the SDK names it
+`WATERMARK_BUSY` from 2dai-cloud-sdk 3.8.3). With `savePath` the server already
+tries three times, waiting the `Retry-After` in between, then says « The
+watermark could not be applied to this file right now … »; a `downloadUrl`
+fetch gets the 503 itself. The creation is fine and nothing was charged: wait
+about 10 s and fetch again, without looping.
 
 ## The file sandbox
 

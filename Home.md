@@ -35,7 +35,7 @@ Devin Desktop, n8n and more) is in **[Getting Started](Getting-Started)**.
 | Area | Tools | Highlights |
 |---|---|---|
 | Account & stats | `get_account`, `get_stats` | credit, tier, key scopes; counters, streak, storage, 30/90-day volume + spend, top refs |
-| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image with up to 6 references, face/character refs, style transfer, smart edit, video **with sound** (first frame + 6 references, audio reference), "more like this", wallpaper expansion |
+| Generating | `generate_image`, `generate_with_refs`, `generate_in_artistic_style`, `generate_video`, `generate_similar`, `generate_wallpaper`, `check_generation`, `cancel_generation` | text-to-image with up to 6 references, character refs (face photos lock the face), style transfer, smart edit, video **with sound** (first frame + 6 references, audio reference), "more like this", wallpaper expansion |
 | Library & search | `list_creations`, `browse_feed`, `get_creation`, `upload_image`, `upload_audio`, `download_creation` | lenses + search + random pick, the public feed, reference uploads, full-res saves |
 | Folders & organising | `list_folders`, `list_artistic_styles`, `manage_folder`, `organise_creation` | folders, sidebar groups, favorites, posters; move / trash / restore / like / batch |
 | Publishing | `publish_creation` | publish / unpublish on the public feed |

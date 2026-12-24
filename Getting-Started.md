@@ -473,13 +473,16 @@ high, max, ultra, ultimate; lengths 1s, 5s (recommended), 8s, 10s (locked),
 12s (locked), 15s (locked), 17s (locked), 20s (locked); default 5s.
 videoModel "next" is closed (kept for the next engine): omit videoModel.
 Prompts up to 4000 characters on this account (Believer raises it to 6000).
-Powered by 2DAI's own Gen8.2 models on the 2DAI Private Cloud. Terms of Use:
+Styles — images: raw (Raw), realistic (Realistic), anime (Anime), …; video:
+raw (Raw), wallpaper (Wallpaper Loop), …. Pass the id as style, or "auto" to
+let the server pick one from the prompt. Powered by 2DAI's own Gen8.2 models
+on the 2DAI Private Cloud. Terms of Use:
 https://www.2dai.io/terms; privacy policy: https://www.2dai.io/privacy;
 website: https://www.2dai.io. 2DAI community: Telegram https://t.me/Token2dAI
 · X https://x.com/2DAICommunity · …
 ```
 
-The engine names, preset and length lines are the account's real access, read from the server: an agent picks
+The engine names, preset, length and style lines are the account's real access, read from the server: an agent picks
 from them instead of discovering locks by submitting. The next channel closed on 2026-11-11, so the two "next" lines
 read "is closed (kept for the next engine)". A key with a policy adds one line with its
 ceilings (quality, video quality, clip length). Locked entries are listed too, so

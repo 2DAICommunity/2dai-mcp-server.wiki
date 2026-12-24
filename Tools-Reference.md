@@ -144,9 +144,10 @@ legible text, long literal prompts, priced on render time.
   link — opens in the owner's 2DAI drive, login prompt if needed), `costUsd`, `quality` (the resolved preset),
   `imageModel` (the channel the job was submitted on), `aiModel` and `imageEngine` (what rendered it),
   `startedAt` (once a worker picked the job up), `completedAt`, `width`, `height`, `nsfwRate` (0..1), `nsfwLabel` (`SFW` /
-  `Suggestive` / `Near-nude` / `Adult NSFW` / `Prohibited`), `nsfwFlagged`
-  and `contentRestricted` (only when true; `contentRestricted` from `nsfwRate ≥ 0.8`: kept and charged, masked in the
-  drive, never publishable), `description` (vision-derived caption — withheld and
+  `SFW 13+` — 0.4, safe for teens and up — / `Suggestive` / `Near-nude` / `Adult NSFW` / `Prohibited`; see
+  [NSFW](Generating#nsfw)), `nsfwFlagged`
+  and `contentRestricted` (only when true; `contentRestricted` from `nsfwRate ≥ 0.8` or on a flagged creation: kept
+  and charged, masked in the drive, never publishable), `description` (vision-derived caption — withheld and
   replaced by `descriptionHidden: true` when `nsfwRate ≥ 0.8`; call
   `get_creation` for the caption if you need it) — plus an inline preview
   image. There is no `downloadUrl` or `cdnId` in the reply: bytes come
@@ -443,6 +444,11 @@ use the URL.
     frames alike. Downloading without it is a Holder-and-above option of the account; an audio file is never stamped.
 - **Returns:** with `savePath`, `path`, `cdnId`, `watermark`; without it, an inline preview (images) and `cdnId` —
   on the hosted server also `downloadUrl`, `watermark` and the `auth` header to send.
+- **Watermark not ready:** a watermarked file is never served without its watermark. When it cannot be applied right
+  now, the file answers HTTP 503 « … watermark failed, retry shortly » with `Retry-After: 10` (`WATERMARK_BUSY` from
+  2dai-cloud-sdk 3.8.3). A `savePath` download tries three times, waiting the `Retry-After` in between, then answers
+  « The watermark could not be applied to this file right now … »; a `downloadUrl` fetch gets the 503 itself.
+  Nothing was charged: wait about 10 s and fetch again, without looping.
 - **Cost:** free · scope `read`.
 
 ### `get_creation`
@@ -566,7 +572,7 @@ feed. Only the account's own AI generations can go public — raw uploads (`UPLO
 another account's creation (`CLONE_NOT_PUBLISHABLE`) and content-rated creations (`nsfwFlagged`, or `nsfwRate ≥ 0.8`:
 `NSFW_NOT_PUBLISHABLE`) are refused by the platform, and a creation in the trash must be restored first. A 503
 `DB_UNAVAILABLE` there means the server could not check the original right now: retry in a moment. Unpublish always works on
-a public row. The tool is annotated so agents publish only when the user
+a public row. The tool description tells agents to publish only when the user
 explicitly asked.
 
 - **Args:**
@@ -714,8 +720,8 @@ A readable summary, never the raw graph.
 - **Args:**
   - `workflowId` — workflow id, **required**.
 - **Returns:** `workflow` (with `revision`, `viewUrl`), `boxes`, `inputs` (the input boxes a run may change, each
-  setting with `key`, `type`, `value`, `options`), `issues` (e.g. `FOLDER_GONE`), `task`, `activeRunId`,
-  `recentRuns`.
+  setting with `key`, `label`, `type`, `value`, and when it has them `required`, `options`, `min` / `max`,
+  `maxLength`), `issues` (e.g. `FOLDER_GONE`), `task`, `activeRunId`, `recentRuns` (the 5 latest).
 - **Cost:** free · scope `studio` + `read`.
 
 ### `manage_workflow`

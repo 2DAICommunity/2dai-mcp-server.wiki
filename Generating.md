@@ -26,7 +26,9 @@ Explorer 3,000, Holder 4,000, Believer 6,000, Supporter 8,000, Founder 20,000 ch
 **Which quality?** The ids are the same for every tool — `fast`, `normal`,
 `high`, `max`, `ultra`, `ultimate`. The recommended everyday pick is **`max`**
 (the best balance of detail and price); **`ultimate`** is the highest
-resolution, for final masters; `fast` and `normal` are for drafts. Every
+resolution, for final masters; `fast` and `normal` are for drafts. `max`,
+`ultra` and `ultimate` finish with a model upscale (a second pass), so they
+take longer than the presets below them. Every
 preset above `normal` is tier-gated (see [Tiers](#tiers)): `get_account` lists
 which presets the connected account may submit and gives the best pick open
 to it (`recommendation.image`), so the agent never has to probe.
@@ -38,17 +40,20 @@ words in the prompt ("iPhone", "widescreen", "portrait", "poster") never
 change it, and the default is a square `1:1`. Always pass the ratio of the
 place the picture is going to, picked from this table:
 
-| Where the picture goes | `aspectRatio` | Name in the 2DAI studio | Size at `max` |
-|---|---|---|---|
-| **Phone wallpaper or lock screen** (iPhone, Galaxy, Android), filling the screen | **`9:19.5`** | Phone Full Screen | 960 × 2080 |
-| Story, Reels, TikTok, Shorts, vertical video cover | `9:16` | Portrait Widescreen | 1072 × 1872 |
-| Tablet in portrait (iPad), Instagram portrait post, poster | `3:4` | Portrait Standard | 1248 × 1600 |
-| Book cover, character sheet, print in portrait | `2:3` | Portrait Photo | — |
-| Avatar, profile picture, square feed post | `1:1` | Square | — |
-| Photo print, postcard, X/Twitter feed image | `3:2` | Landscape Photo | — |
-| Tablet in landscape, classic monitor, illustration | `4:3` | Landscape Standard | 1600 × 1248 |
-| **Desktop or laptop wallpaper** (MacBook, PC), YouTube cover, video thumbnail | **`16:9`** | Widescreen | 1872 × 1072 |
-| Curved or ultrawide monitor, panorama, cinematic banner | `21:9` | Ultrawide | — |
+| Where the picture goes | `aspectRatio` | Name in the 2DAI studio |
+|---|---|---|
+| **Phone wallpaper or lock screen** (iPhone, Galaxy, Android), filling the screen | **`9:19.5`** | Phone Full Screen |
+| Story, Reels, TikTok, Shorts, vertical video cover | `9:16` | Portrait Widescreen |
+| Tablet in portrait (iPad), Instagram portrait post, poster | `3:4` | Portrait Standard |
+| Book cover, character sheet, print in portrait | `2:3` | Portrait Photo |
+| Avatar, profile picture, square feed post | `1:1` | Square |
+| Photo print, postcard, X/Twitter feed image | `3:2` | Landscape Photo |
+| Tablet in landscape, classic monitor, illustration | `4:3` | Landscape Standard |
+| **Desktop or laptop wallpaper** (MacBook, PC), YouTube cover, video thumbnail | **`16:9`** | Widescreen |
+| Curved or ultrawide monitor, panorama, cinematic banner | `21:9` | Ultrawide |
+
+The ratio sets the shape; the preset sets the resolution. The exact size comes
+back as `width` / `height` on every generation.
 
 Read the request the way a person would:
 
@@ -188,7 +193,9 @@ reply is measured on the file, a fraction of a second longer (a 1 s clip about
 1.6 s, with almost no sound).
 
 **Presets.** The recommended shot is **`high`** at 5 seconds; `ultimate` is the
-highest resolution with the longest wait. `get_account` → `recommendation.video`
+highest resolution with the longest wait. `max`, `ultra` and `ultimate` finish
+the clip with a model upscale, which lengthens the render, and come out at 48 fps instead of 24 (the second pass
+doubles the frames; `get_account` marks them « (48 fps) »). `get_account` → `recommendation.video`
 gives the best pick open to the account. Price follows the render time, which
 grows faster than the length (8 s ≈ 1.7–2.2×, 10 s ≈ 2.2–3.4×, 20 s ≈ 6–12×
 the 5 s price, higher presets at the top of each range), +5 % per reference
@@ -355,12 +362,17 @@ purpose, so hosts and agents can apply their own safeguards on top of the
 platform's — and content-rated creations (`nsfwFlagged`, or `nsfwRate ≥ 0.8`)
 can never be published to the public feed.
 
-The labels (`nsfwLabel`) and who they suit: SFW (under 0.6) is safe for
-everyone, children included; Suggestive (0.6) is for an adult audience but safe
-for work (also a real-looking woman in nightwear or getting ready for bed, a
-real-looking mermaid even covered, a cabaret, burlesque or showgirl costume;
-the same covered scene drawn as anime or a cartoon is SFW); Near-nude (0.8) and
-Adult NSFW (0.99) are not safe for work; Prohibited (1.0) is refused.
+The labels (`nsfwLabel`) and who they suit: SFW (`nsfwRate` 0) is safe for
+everyone, children of 12 and under included. SFW 13+ (0.4) is safe for teens
+and up, and safe for work like SFW — nothing changes for the creation: a little
+more skin with nothing sexy, a kiss, men's swimwear, a horror image, a
+realistic firearm held but not pointed, a fight with no injury, alcohol or
+smoking. Suggestive (0.6) is for an adult audience but safe for
+work (women's swimwear, lingerie, also a real-looking woman in nightwear or
+getting ready for bed, a real-looking mermaid even covered, a cabaret,
+burlesque or showgirl costume; the same covered scene drawn as anime or a
+cartoon is SFW); Near-nude (0.8) and Adult NSFW (0.99) are not safe for work;
+Prohibited (1.0) is refused.
 
 A finished output is rated before it is kept. From Near-nude (`nsfwRate ≥ 0.8`)
 it is normally kept and charged but restricted (`contentRestricted: true`:

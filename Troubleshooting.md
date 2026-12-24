@@ -179,7 +179,7 @@ the key to the server as `x-api-key`.
 | `KEY_POLICY_FORBIDDEN` | A bot, community or partner key (a key with a policy) reached TIXI chats, Studio or the wallet tools — use a personal key |
 | `RUN_IN_PROGRESS` | The workflow already has a live run: the message gives its `runId`, follow it with `check_run`. Nothing was charged |
 | `COST_ABOVE_MAX` | The run's quote is above `maxCostUsd` — nothing was charged; ask the user before raising it |
-| `FOLDER_GONE` | A Studio box files into a deleted collection (or a task watches one) — nothing was charged; the user picks another collection in the Studio editor |
+| `FOLDER_GONE` | A Studio box uses a deleted collection (or a task watches one) — nothing was charged; the user picks another collection in the Studio editor |
 | `TURN_IN_PROGRESS` | TIXI is writing a reply in that chat — trash or delete it once the reply is done |
 | `STUDIO_PAUSED` | Studio is paused for a while — nothing was charged; try again later |
 | `ACCOUNT_UNAVAILABLE` | The API key is valid, but the account cannot use the API: banned, deleted, email not validated, or it has never accepted the Terms of Use ([www.2dai.io/terms](https://www.2dai.io/terms)). Sign in at [www.2dai.io](https://www.2dai.io) to finish the account setup. A newer Terms version does not cut a key that accepted an earlier one |
@@ -203,6 +203,7 @@ the key to the server as `x-api-key`.
 | Similar-generation refused | Raw uploads and wallpaper outputs can't be re-derived by `generate_similar`, by design — generate them fresh instead |
 | `NOT_IN_TRASH` | Deletion is two-step by design, for creations, chats and workflows: `trash` first, then `delete` |
 | "That image is already in the target folder" | Duplicate-upload guard: same pixels, same folder |
+| « The watermark could not be applied to this file right now … » (`WATERMARK_BUSY: …` with 2dai-cloud-sdk 3.8.3), or a download answers HTTP 503 « … watermark failed, retry shortly » | The watermark could not be applied right now, and a watermarked file is never served without it. It comes with `Retry-After: 10`; a `savePath` download has already tried three times. The creation is fine and nothing was charged — wait about 10 s and fetch again (`download_creation` or the `downloadUrl`), without looping |
 
 Still stuck? Check the underlying client's wiki —
 [`2dai-cloud-sdk`](https://github.com/2DAICommunity/2dai-cloud-sdk/wiki) —
