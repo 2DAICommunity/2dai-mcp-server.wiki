@@ -462,11 +462,11 @@ key's label, scopes and spend cap:
 ```
 Account yourname — $12.40 credit, tier tier2. Key "claude desktop" has
 scopes [read, generate, manage]; no cap on this key. Images (generate_image,
-default channel — Gen8.2 — up to 6 refCreationIds, negativePrompt applied at
+default channel — Gen8.3 — up to 6 refCreationIds, negativePrompt applied at
 every preset; long, literal prose prompts; renders quoted text reliably):
 presets fast, normal, high, max (recommended) — locked on this tier: ultra,
 ultimate. imageModel "next" is closed (kept for the next engine): omit
-imageModel. Video (generate_video, default channel — Gen8.2 — clips with
+imageModel. Video (generate_video, default channel — Gen8.3 — clips with
 sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and
 an optional audio reference): presets fast, normal — locked on this tier:
 high, max, ultra, ultimate; lengths 1s, 5s (recommended), 8s, 10s (locked),
@@ -475,7 +475,7 @@ videoModel "next" is closed (kept for the next engine): omit videoModel.
 Prompts up to 4000 characters on this account (Believer raises it to 6000).
 Styles — images: raw (Raw), realistic (Realistic), anime (Anime), …; video:
 raw (Raw), wallpaper (Wallpaper Loop), …. Pass the id as style, or "auto" to
-let the server pick one from the prompt. Powered by 2DAI's own Gen8.2 models
+let the server pick one from the prompt. Powered by 2DAI's own Gen8.3 models
 on the 2DAI Private Cloud. Terms of Use:
 https://www.2dai.io/terms; privacy policy: https://www.2dai.io/privacy;
 website: https://www.2dai.io. 2DAI community: Telegram https://t.me/Token2dAI

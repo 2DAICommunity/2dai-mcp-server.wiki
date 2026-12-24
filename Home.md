@@ -66,7 +66,7 @@ Every tool is documented in the **[Tools Reference](Tools-Reference)**.
   alone means landscape. Full table:
   [Choosing the aspect ratio](Generating#choosing-the-aspect-ratio).
 - **Engines per channel.** `generate_image` and `generate_video` run the Gen8
-  engines on their default channel; `get_account` names them (today Gen8.2)
+  engines on their default channel; `get_account` names them (today Gen8.3)
   and says what each takes (`platform.engines`). Images keep up to 6
   references natively, with legible text and long literal prompts; clips come
   **with sound**, from a first frame plus up to 6 references, with an optional

@@ -12,8 +12,8 @@
 > `closed` — and, from server 2.9.0, the facts the server sends:
 > `maxRefCreationIds`, `sound`, `audioReference`, `aspectRatio`, `outputFps`,
 > `allowed`…), and `modelLabels` / `modelChannels` carry the raw names (`{ engine: "gen8",
-> family: "Gen8", label: "Gen8.2" }`). Today `generate_image` and
-> `generate_video` run **Gen8.2** on their default channel: images with up to 6
+> family: "Gen8", label: "Gen8.3" }`). Today `generate_image` and
+> `generate_video` run **Gen8.3** on their default channel: images with up to 6
 > references kept natively, legible text and long literal prompts; video
 > **with sound**, from a first frame plus up to 6 references, an optional ratio
 > and an optional audio reference. `generate_wallpaper` keeps its own engine.
@@ -44,15 +44,15 @@ Every `get_account` response carries a `platform` block, built from what the ser
 ```json
 {
   "platform": {
-    "model": "Gen8.2",
+    "model": "Gen8.3",
     "engines": {
       "video": {
         "default": {
-          "summary": "Gen8.2 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference",
+          "summary": "Gen8.3 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference",
           "state": "open",
           "engine": "gen8",
-          "label": "Gen8.2",
-          "displayName": "Gen8.2 video",
+          "label": "Gen8.3",
+          "displayName": "Gen8.3 video",
           "allowed": true,
           "maxRefCreationIds": 6,
           "negativePrompt": true,
@@ -68,11 +68,11 @@ Every `get_account` response carries a `platform` block, built from what the ser
       },
       "image": {
         "default": {
-          "summary": "Gen8.2 — up to 6 refCreationIds, negativePrompt applied at every preset; long, literal prose prompts; renders quoted text reliably",
+          "summary": "Gen8.3 — up to 6 refCreationIds, negativePrompt applied at every preset; long, literal prose prompts; renders quoted text reliably",
           "state": "open",
           "engine": "gen8",
-          "label": "Gen8.2",
-          "displayName": "Gen8.2 images",
+          "label": "Gen8.3",
+          "displayName": "Gen8.3 images",
           "allowed": true,
           "maxRefCreationIds": 6,
           "negativePrompt": true,
@@ -82,7 +82,7 @@ Every `get_account` response carries a `platform` block, built from what the ser
       }
     },
     "privateCloud": true,
-    "about": "2DAI runs its own Gen8.2 models, and unlike others, we don't resell model access. …",
+    "about": "2DAI runs its own Gen8.3 models, and unlike others, we don't resell model access. …",
     "links": { "website": "https://www.2dai.io", "terms": "https://www.2dai.io/terms", "privacy": "https://www.2dai.io/privacy", "socials": [{ "id": "telegram", "name": "Telegram", "description": "…", "url": "https://t.me/Token2dAI" }] }
   }
 }
@@ -91,7 +91,7 @@ Every `get_account` response carries a `platform` block, built from what the ser
 `allowed` is the account's access (video opens at Explorer). The `next` entries read "closed — kept for the next
 engine", `state: "closed"`, since the next channel closed on 2026-11-11. `socials` lists every community network
 (Telegram, X, Instagram, YouTube, Reddit, TikTok); the sample shows the first.
-Generation replies add `aiModel` (`"gen8.2"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
+Generation replies add `aiModel` (`"gen8.3"`) and the engine that rendered the job (`videoEngine` / `imageEngine`);
 a wallpaper carries those of the wallpaper engine.
 
 Server-level MCP instructions also mention the stack, so an agent that reads
