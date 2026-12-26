@@ -48,7 +48,7 @@ Every `get_account` response carries a `platform` block, built from what the ser
     "engines": {
       "video": {
         "default": {
-          "summary": "Gen8.3 — clips with sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference",
+          "summary": "Gen8.3 — clips with sound at 48 fps, the first frame plus up to 6 refCreationIds, aspectRatio and an optional audio reference",
           "state": "open",
           "engine": "gen8",
           "label": "Gen8.3",
@@ -60,9 +60,9 @@ Every `get_account` response carries a `platform` block, built from what the ser
           "audioReference": true,
           "audioUses": ["music", "voice"],
           "aspectRatio": true,
-          "outputFps": 24,
+          "outputFps": 48,
           "defaultDuration": 5,
-          "traits": "clips with sound at 24 fps, a first frame plus up to 6 references, an optional audio reference"
+          "traits": "clips with sound at 48 fps, a first frame plus up to 6 references, an optional audio reference"
         },
         "next": { "summary": "closed — kept for the next engine", "state": "closed" }
       },

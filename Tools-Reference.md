@@ -235,7 +235,7 @@ never submit again.
   - `allowNSFW` — boolean, optional.
   - `wait` — boolean, optional (default `true`).
 - **Returns:** generation summary with `videoModel`, `videoEngine`, `duration` (the length the server accepted, also
-  on the queued reply), and on completion `durationSeconds` / `fps` (measured on the file, 24 fps); the preview is
+  on the queued reply), and on completion `durationSeconds` / `fps` (measured on the file, 48 fps); the preview is
   the clip's first frame. Save the mp4 with `download_creation`.
 - **Cost:** **spends credit** · scope `generate`. Video opens at Explorer.
 

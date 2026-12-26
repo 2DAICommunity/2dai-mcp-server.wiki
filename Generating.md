@@ -188,14 +188,13 @@ the mp4 itself comes through `download_creation` (to disk locally, as
 8, 10, 12, 15, 17 or 20, opened by tier — see [Tiers](#tiers); default 5). Any
 other length — the retired 6 / 7 s included — is refused with
 `INVALID_DURATION`, uncharged, and the reply lists the lengths the channel
-renders. Clips come out at 24 fps at the length asked; `durationSeconds` on the
+renders. Clips come out at 48 fps at the length asked; `durationSeconds` on the
 reply is measured on the file, a fraction of a second longer (a 1 s clip about
 1.6 s, with almost no sound).
 
 **Presets.** The recommended shot is **`high`** at 5 seconds; `ultimate` is the
 highest resolution with the longest wait. `max`, `ultra` and `ultimate` finish
-the clip with a model upscale, which lengthens the render, and come out at 48 fps instead of 24 (the second pass
-doubles the frames; `get_account` marks them « (48 fps) »). `get_account` → `recommendation.video`
+the clip with a model upscale, which lengthens the render. `get_account` → `recommendation.video`
 gives the best pick open to the account. Price follows the render time, which
 grows faster than the length (8 s ≈ 1.7–2.2×, 10 s ≈ 2.2–3.4×, 20 s ≈ 6–12×
 the 5 s price, higher presets at the top of each range), +5 % per reference

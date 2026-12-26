@@ -467,7 +467,7 @@ every preset; long, literal prose prompts; renders quoted text reliably):
 presets fast, normal, high, max (recommended) — locked on this tier: ultra,
 ultimate. imageModel "next" is closed (kept for the next engine): omit
 imageModel. Video (generate_video, default channel — Gen8.3 — clips with
-sound at 24 fps, the first frame plus up to 6 refCreationIds, aspectRatio and
+sound at 48 fps, the first frame plus up to 6 refCreationIds, aspectRatio and
 an optional audio reference): presets fast, normal — locked on this tier:
 high, max, ultra, ultimate; lengths 1s, 5s (recommended), 8s, 10s (locked),
 12s (locked), 15s (locked), 17s (locked), 20s (locked); default 5s.
